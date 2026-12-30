@@ -4,11 +4,20 @@ import type { HistoryFilter } from './api.ts';
 export type Route =
   | { screen: 'history'; filter: HistoryFilter }
   | { screen: 'workout' | 'edit'; id: string }
-  | { screen: 'new' | 'profile' | 'exercises' };
+  | { screen: 'new' | 'profile' | 'exercises' }
+  | { screen: 'stats'; period: string | null }
+  | { screen: 'exercise-stats'; id: string };
 
 export function parseRoute(location: string): Route {
   const { pathname, searchParams } = new URL(location, 'http://app');
   const [, id, edit] = /^\/workouts\/([^/]+)(\/edit)?\/?$/.exec(pathname) ?? [];
+
+  if (pathname === '/stats') {
+    const period = searchParams.get('period');
+    return { screen: 'stats', period: /^(\d{4}|all)$/.test(period ?? '') ? period : null };
+  }
+  const exercise = /^\/stats\/([^/]+)\/?$/.exec(pathname)?.[1];
+  if (exercise) return { screen: 'exercise-stats', id: exercise };
 
   if (id) return { screen: edit ? 'edit' : 'workout', id };
   if (pathname === '/new') return { screen: 'new' };

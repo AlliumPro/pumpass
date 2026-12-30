@@ -100,6 +100,7 @@ const plan: Plan = {
       ],
     },
   },
+  best: {},
   last: { [squat]: { date: '2030-01-01', sets: [{ ...unconfirmed, weight: 100 }] } },
 };
 
