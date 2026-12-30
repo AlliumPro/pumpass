@@ -37,3 +37,9 @@ export function formatAmount({ reps, durationSec }: WorkoutSet): string {
   }
   return reps === null ? '—' : String(reps);
 }
+
+/** Сегодняшний день там, где находится телефон. */
+export function today(now = new Date()): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}

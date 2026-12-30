@@ -1,142 +1,34 @@
-import type { Workout, WorkoutInput } from '@pumpass/shared';
+import type { Plan, Workout, WorkoutInput } from '@pumpass/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { deleteWorkout, getWorkout, saveWorkout } from '../api.ts';
-import {
-  fromDraft,
-  move,
-  newExercise,
-  newSet,
-  toDraft,
-  type Draft,
-  type DraftExercise,
-} from '../draft.ts';
+import { fromDraft, toDraft, type Draft } from '../draft.ts';
+import { usePlan } from '../plan.ts';
 import { goBack, navigate } from '../router.ts';
 import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
 import { kindList, kinds } from '../ui/kinds.ts';
 import { BackButton, Page, Pending } from '../ui/Page.tsx';
-import { ExercisePicker } from './ExercisePicker.tsx';
-import { SetEditor } from './SetEditor.tsx';
+import { ExerciseList } from './ExerciseList.tsx';
 
 const field = 'w-full rounded-control border-2 border-line bg-card px-3 text-lg';
 const action = 'min-h-12 flex-1 rounded-control border-2 border-line font-bold disabled:opacity-40';
 
-type EntryProps = {
-  entry: DraftExercise;
-  first: boolean;
-  last: boolean;
-  onChange: (entry: DraftExercise) => void;
-  onMove: (step: -1 | 1) => void;
-  onRemove: () => void;
-  onReplace: () => void;
-};
-
-function ExerciseEditor({ entry, first, last, onChange, ...actions }: EntryProps) {
-  return (
-    <Card className="flex flex-col gap-2">
-      <button
-        type="button"
-        onClick={actions.onReplace}
-        aria-label={`Replace ${entry.name}`}
-        className="flex min-h-12 items-center justify-between gap-3 text-left"
-      >
-        <span
-          className={`font-display text-3xl leading-tight font-bold uppercase ${entry.skipped ? 'text-muted' : ''}`}
-        >
-          {entry.name}
-        </span>
-        <span className="shrink-0 text-sm font-bold text-muted">Replace</span>
-      </button>
-
-      <div className="flex gap-1.5">
-        <button
-          type="button"
-          disabled={first}
-          onClick={() => actions.onMove(-1)}
-          className={action}
-        >
-          Up
-        </button>
-        <button type="button" disabled={last} onClick={() => actions.onMove(1)} className={action}>
-          Down
-        </button>
-        <button
-          type="button"
-          aria-pressed={entry.skipped}
-          onClick={() => onChange({ ...entry, skipped: !entry.skipped })}
-          className={`${action} ${entry.skipped ? 'bg-ink text-bg' : ''}`}
-        >
-          Skip
-        </button>
-        <button type="button" onClick={actions.onRemove} className={action}>
-          Remove
-        </button>
-      </div>
-
-      <input
-        value={entry.note}
-        onChange={(event) => onChange({ ...entry, note: event.target.value })}
-        placeholder="Note"
-        aria-label={`Note for ${entry.name}`}
-        className="h-12 w-full rounded-control border-2 border-line bg-card px-3"
-      />
-
-      {entry.skipped ? (
-        <p className="text-muted">Skipped exercises don’t count.</p>
-      ) : (
-        <>
-          <ol>
-            {entry.sets.map((set, index) => (
-              <SetEditor
-                key={index}
-                number={index + 1}
-                set={set}
-                onChange={(next) => onChange({ ...entry, sets: entry.sets.with(index, next) })}
-              />
-            ))}
-          </ol>
-          <div className="flex gap-1.5">
-            <button
-              type="button"
-              onClick={() =>
-                onChange({ ...entry, sets: [...entry.sets, newSet(entry.sets.at(-1))] })
-              }
-              className={action}
-            >
-              Add set
-            </button>
-            <button
-              type="button"
-              disabled={!entry.sets.length}
-              onClick={() => onChange({ ...entry, sets: entry.sets.slice(0, -1) })}
-              className={action}
-            >
-              Remove last set
-            </button>
-          </div>
-        </>
-      )}
-    </Card>
-  );
-}
-
-function Editor({ workout }: { workout: Workout }) {
+function Editor({ workout, plan }: { workout: Workout; plan: Plan }) {
   const client = useQueryClient();
   const [draft, setDraft] = useState<Draft>(() => toDraft(workout));
-  const [picking, setPicking] = useState<{ replace: number | null } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const back = `/workouts/${workout.id}`;
 
   const update = (patch: Partial<Draft>) => setDraft((current) => ({ ...current, ...patch }));
-  const setExercises = (exercises: DraftExercise[]) => update({ exercises });
 
   const save = useMutation({
     mutationFn: (input: WorkoutInput) => saveWorkout(workout.id, input),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: ['workouts'] });
       await client.invalidateQueries({ queryKey: ['workout', workout.id] });
+      void client.invalidateQueries({ queryKey: ['plan'] });
       goBack(back);
     },
   });
@@ -145,6 +37,7 @@ function Editor({ workout }: { workout: Workout }) {
     onSuccess: async () => {
       client.removeQueries({ queryKey: ['workout', workout.id] });
       await client.invalidateQueries({ queryKey: ['workouts'] });
+      void client.invalidateQueries({ queryKey: ['plan'] });
       navigate('/', { replace: true });
     },
   });
@@ -203,21 +96,11 @@ function Editor({ workout }: { workout: Workout }) {
         className={`${field} py-2`}
       />
 
-      {draft.exercises.map((entry, index) => (
-        <ExerciseEditor
-          key={entry.key}
-          entry={entry}
-          first={index === 0}
-          last={index === draft.exercises.length - 1}
-          onChange={(next) => setExercises(draft.exercises.with(index, next))}
-          onMove={(step) => setExercises(move(draft.exercises, index, step))}
-          onRemove={() => setExercises(draft.exercises.filter((item) => item !== entry))}
-          onReplace={() => setPicking({ replace: index })}
-        />
-      ))}
-      <Button variant="secondary" onClick={() => setPicking({ replace: null })}>
-        Add exercise
-      </Button>
+      <ExerciseList
+        exercises={draft.exercises}
+        plan={plan}
+        onChange={(exercises) => update({ exercises })}
+      />
 
       {deleting ? (
         <Card className="flex flex-col gap-2">
@@ -261,42 +144,27 @@ function Editor({ workout }: { workout: Workout }) {
           </Button>
         </div>
       </footer>
-
-      {picking && (
-        <ExercisePicker
-          title={picking.replace === null ? 'Add exercise' : 'Replace with'}
-          onClose={() => setPicking(null)}
-          onPick={(exercise) => {
-            const added = newExercise(exercise);
-            const index = picking.replace;
-            // При замене набранные подходы остаются: меняется только название движения.
-            setExercises(
-              index === null
-                ? [...draft.exercises, added]
-                : draft.exercises.with(index, {
-                    ...draft.exercises[index]!,
-                    exerciseId: exercise.id,
-                    name: exercise.name,
-                  }),
-            );
-            setPicking(null);
-          }}
-        />
-      )}
     </>
   );
 }
 
-export function EditScreen({ id }: { id: string }) {
+export function EditScreen({ id, userId }: { id: string; userId: string }) {
   const query = useQuery({ queryKey: ['workout', id], queryFn: () => getWorkout(id) });
+  const { plan, error, refetch } = usePlan(userId);
 
   return (
     <Page>
       <BackButton to={`/workouts/${id}`} label="Back" />
-      {query.data ? (
-        <Editor key={id} workout={query.data} />
+      {query.data && plan ? (
+        <Editor key={id} workout={query.data} plan={plan} />
       ) : (
-        <Pending error={query.error} retry={() => void query.refetch()} />
+        <Pending
+          error={query.error ?? error}
+          retry={() => {
+            void query.refetch();
+            refetch();
+          }}
+        />
       )}
     </Page>
   );

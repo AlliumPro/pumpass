@@ -1,39 +1,56 @@
 import {
+  weightUnitSchema,
   workoutInputSchema,
+  workoutKindSchema,
   type Exercise,
+  type Plan,
   type Workout,
   type WorkoutInput,
   type WorkoutKind,
   type WorkoutSet,
 } from '@pumpass/shared';
+import { z } from 'zod';
 
 /** Черновик редактора: числа в нём — строки, как их набирают. */
-export type DraftSet = Omit<WorkoutSet, 'weight' | 'reps' | 'durationSec'> & {
-  weight: string;
-  reps: string;
+const draftSetSchema = z.object({
+  weight: z.string(),
+  unit: weightUnitSchema,
+  extraWeight: z.number().nullable(),
+  extraUnit: weightUnitSchema.nullable(),
+  reps: z.string(),
   /** `null` у обычных подходов, у кардио и планки вместо повторов идёт время. */
-  time: { value: string; unit: 'min' | 's' } | null;
-};
+  time: z.object({ value: z.string(), unit: z.enum(['min', 's']) }).nullable(),
+  side: z.enum(['each', 'left', 'right']).nullable(),
+  warmup: z.boolean(),
+  done: z.boolean(),
+  note: z.string().nullable(),
+});
+export type DraftSet = z.infer<typeof draftSetSchema>;
 
-export type DraftExercise = {
-  key: number;
-  exerciseId: string;
-  name: string;
-  skipped: boolean;
-  note: string;
-  sets: DraftSet[];
-};
+const draftExerciseSchema = z.object({
+  /** Различает карточки: одно упражнение может стоять дважды. */
+  key: z.string(),
+  exerciseId: z.string(),
+  name: z.string(),
+  skipped: z.boolean(),
+  note: z.string(),
+  /** Заметка из прошлого раза, только для подсказки. */
+  lastNote: z.string().nullable(),
+  sets: z.array(draftSetSchema),
+});
+export type DraftExercise = z.infer<typeof draftExerciseSchema>;
 
-export type Draft = {
-  date: string;
-  kind: WorkoutKind;
-  title: string;
-  note: string;
-  exercises: DraftExercise[];
-};
+export const draftSchema = z.object({
+  date: z.string(),
+  kind: workoutKindSchema,
+  title: z.string(),
+  note: z.string(),
+  exercises: z.array(draftExerciseSchema),
+});
+export type Draft = z.infer<typeof draftSchema>;
 
-let lastKey = 0;
-const nextKey = () => (lastKey += 1);
+// Черновик переживает перезагрузку, поэтому счётчик с нуля давал бы совпадения.
+const nextKey = () => Math.random().toString(36).slice(2, 10);
 
 const text = (value: number | null) => (value === null ? '' : String(value));
 
@@ -50,7 +67,9 @@ function draftSet({ weight, reps, durationSec, ...set }: WorkoutSet): DraftSet {
   };
 }
 
-export function toDraft(workout: Workout): Draft {
+export function toDraft(
+  workout: Pick<Workout, 'date' | 'kind' | 'title' | 'note' | 'exercises'>,
+): Draft {
   return {
     date: workout.date,
     kind: workout.kind,
@@ -62,6 +81,7 @@ export function toDraft(workout: Workout): Draft {
       name: entry.name,
       skipped: entry.skipped,
       note: entry.note ?? '',
+      lastNote: null,
       sets: entry.sets.map(draftSet),
     })),
   };
@@ -84,20 +104,43 @@ export function newSet(previous?: DraftSet, cardio = false): DraftSet {
   };
 }
 
-export const newExercise = (exercise: Exercise): DraftExercise => ({
+export const newExercise = (exercise: Pick<Exercise, 'id' | 'name' | 'muscle'>): DraftExercise => ({
   key: nextKey(),
   exerciseId: exercise.id,
   name: exercise.name,
   skipped: false,
   note: '',
+  lastNote: null,
   sets: [newSet(undefined, exercise.muscle === 'cardio')],
 });
 
-export function move<T>(list: T[], index: number, step: -1 | 1): T[] {
-  const target = index + step;
-  if (target < 0 || target >= list.length) return list;
+/** Упражнение с цифрами из прошлого раза: из образца, а если там пусто — последний результат. */
+export function plannedExercise(
+  plan: Pick<Plan, 'last'>,
+  exercise: Exercise,
+  sets: WorkoutSet[] = [],
+  lastNote: string | null = null,
+): DraftExercise {
+  const known = sets.length ? sets : (plan.last[exercise.id]?.sets ?? []);
+  const blank = newExercise(exercise);
+  return { ...blank, lastNote, sets: known.length ? known.map(draftSet) : blank.sets };
+}
+
+/** Новая тренировка по прошлой такого же типа: тот же порядок, цифры ждут подтверждения. */
+export function startDraft(plan: Plan, kind: WorkoutKind, date: string): Draft {
+  const exercises = (plan.templates[kind]?.exercises ?? []).flatMap((entry) => {
+    const exercise = plan.exercises.find((item) => item.id === entry.exerciseId);
+    return exercise ? [plannedExercise(plan, exercise, entry.sets, entry.note)] : [];
+  });
+  return { date, kind, title: '', note: '', exercises };
+}
+
+/** Переставляет элемент с одного места на другое; за края не выносит. */
+export function moveTo<T>(list: T[], from: number, to: number): T[] {
+  const target = Math.max(0, Math.min(to, list.length - 1));
+  if (target === from) return list;
   const copy = [...list];
-  [copy[index], copy[target]] = [copy[target]!, copy[index]!];
+  copy.splice(target, 0, ...copy.splice(from, 1));
   return copy;
 }
 
@@ -140,4 +183,28 @@ export function fromDraft(draft: Draft): { input: WorkoutInput } | { error: stri
     exercises,
   });
   return result.success ? { input: result.data } : { error: 'Some value is too long or too big.' };
+}
+
+/**
+ * Что сохранить, когда тренировка закончена: только отмеченные подходы. Упражнение без них
+ * считается пропущенным, чтобы цифры из прошлого раза не выдавали себя за настоящие.
+ */
+export function finishDraft(
+  draft: Draft,
+): { input: WorkoutInput; unconfirmed: number } | { error: string } {
+  let unconfirmed = 0;
+  const exercises = draft.exercises.map((entry) => {
+    const sets = entry.skipped ? [] : entry.sets.filter((set) => set.done);
+    if (!entry.skipped) unconfirmed += entry.sets.length - sets.length;
+    return { ...entry, sets, skipped: sets.length === 0 };
+  });
+
+  const empty = exercises.find((entry) =>
+    entry.sets.some((set) => !set.reps.trim() && !set.time?.value.trim()),
+  );
+  if (empty) return { error: `Add reps to the ticked sets in ${empty.name}.` };
+  if (exercises.every((entry) => entry.skipped)) return { error: 'Tick at least one set.' };
+
+  const result = fromDraft({ ...draft, exercises });
+  return 'error' in result ? result : { ...result, unconfirmed };
 }

@@ -9,6 +9,8 @@ describe('parseRoute', () => {
     expect(parseRoute('/workouts/abc')).toEqual({ screen: 'workout', id: 'abc' });
     expect(parseRoute('/workouts/abc/edit')).toEqual({ screen: 'edit', id: 'abc' });
     expect(parseRoute('/profile')).toEqual({ screen: 'profile' });
+    expect(parseRoute('/new')).toEqual({ screen: 'new' });
+    expect(parseRoute('/exercises')).toEqual({ screen: 'exercises' });
   });
 
   it('falls back to the history for anything else', () => {

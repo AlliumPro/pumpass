@@ -1,12 +1,17 @@
 import {
   authConfigSchema,
   exerciseSchema,
+  exerciseUsageSchema,
   meSchema,
+  planSchema,
   workoutPageSchema,
   workoutSchema,
   type AuthConfig,
   type Exercise,
+  type ExerciseInput,
+  type ExerciseUsage,
   type Me,
+  type Plan,
   type Workout,
   type WorkoutInput,
   type WorkoutKind,
@@ -81,8 +86,21 @@ export async function getWorkouts(filter: HistoryFilter, offset: number): Promis
 export const getWorkout = async (id: string): Promise<Workout> =>
   workoutSchema.parse(await getJson(`/api/workouts/${encodeURIComponent(id)}`));
 
-export const getExercises = async (): Promise<Exercise[]> =>
-  z.array(exerciseSchema).parse(await getJson('/api/exercises'));
+export const getPlan = async (): Promise<Plan> => planSchema.parse(await getJson('/api/plan'));
+
+export const getExerciseUsage = async (): Promise<ExerciseUsage[]> =>
+  z.array(exerciseUsageSchema).parse(await getJson('/api/exercises'));
+
+export const createExercise = async (input: ExerciseInput): Promise<Exercise> =>
+  exerciseSchema.parse(await postJson('/api/exercises', input));
+
+export const updateExercise = async (id: string, input: ExerciseInput) => {
+  await send(`/api/exercises/${encodeURIComponent(id)}`, 'PATCH', input);
+};
+
+export const mergeExercise = async (id: string, into: string) => {
+  await send(`/api/exercises/${encodeURIComponent(id)}/merge`, 'POST', { into });
+};
 
 export const saveWorkout = async (id: string, input: WorkoutInput) => {
   await send(`/api/workouts/${encodeURIComponent(id)}`, 'PUT', input);

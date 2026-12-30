@@ -1,9 +1,13 @@
 import type { Me } from '@pumpass/shared';
 import { useState } from 'react';
 import { signOut } from '../api.ts';
+import { meKey } from '../offline.ts';
+import { writeStored } from '../storage.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button } from '../ui/Button.tsx';
+import { buttonClass } from '../ui/button.ts';
 import { Card } from '../ui/Card.tsx';
+import { Link } from '../ui/Link.tsx';
 import { BackButton, Page } from '../ui/Page.tsx';
 
 type Props = {
@@ -18,6 +22,7 @@ export function ProfileScreen({ me, onSignedOut }: Props) {
     setFailed(false);
     try {
       await signOut();
+      writeStored(meKey, null);
       onSignedOut();
     } catch {
       setFailed(true);
@@ -33,6 +38,9 @@ export function ProfileScreen({ me, onSignedOut }: Props) {
           {me.name}
         </h1>
       </Card>
+      <Link href="/exercises" className={buttonClass('secondary')}>
+        My exercises
+      </Link>
 
       <div className="mt-auto flex flex-col gap-2">
         {failed && (

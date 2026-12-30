@@ -107,5 +107,21 @@ export const exerciseSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   muscle: muscleSchema,
+  /** Добавлено самим пользователем: такое можно переименовать или объединить с другим. */
+  own: z.boolean(),
 });
 export type Exercise = z.infer<typeof exerciseSchema>;
+
+export const exerciseUsageSchema = exerciseSchema.extend({
+  /** В скольких тренировках пользователя встречается. */
+  uses: z.number(),
+});
+export type ExerciseUsage = z.infer<typeof exerciseUsageSchema>;
+
+export const exerciseInputSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  muscle: muscleSchema,
+});
+export type ExerciseInput = z.infer<typeof exerciseInputSchema>;
+
+export const mergeInputSchema = z.object({ into: z.uuid() });
