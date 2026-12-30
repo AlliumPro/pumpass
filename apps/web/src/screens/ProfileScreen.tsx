@@ -2,6 +2,7 @@ import type { Me } from '@pumpass/shared';
 import { useState, type FormEvent } from 'react';
 import { signOut, updateAvatar, updateProfile } from '../api.ts';
 import { avatarImage } from '../image.ts';
+import { useInstall } from '../install.ts';
 import { meKey } from '../offline.ts';
 import { writeStored } from '../storage.ts';
 import { Avatar } from '../ui/Avatar.tsx';
@@ -24,6 +25,22 @@ const links = [
   ['/photos', 'Progress photos'],
   ['/exercises', 'My exercises'],
 ] as const;
+
+function InstallCard() {
+  const way = useInstall();
+  if (!way) return null;
+
+  return (
+    <Card className="flex flex-col gap-2">
+      <p className="font-bold">Put PumpAss on your home screen</p>
+      {way.install ? (
+        <Button onClick={way.install}>Install app</Button>
+      ) : (
+        <p className="text-muted">In Safari, tap Share, then “Add to Home Screen”.</p>
+      )}
+    </Card>
+  );
+}
 
 export function ProfileScreen({ me, onChanged, onSignedOut }: Props) {
   const [name, setName] = useState(me.name);
@@ -102,6 +119,8 @@ export function ProfileScreen({ me, onChanged, onSignedOut }: Props) {
           )}
         </form>
       </Card>
+
+      <InstallCard />
 
       {links.map(([href, label]) => (
         <Link key={href} href={href} className={buttonClass('secondary')}>
