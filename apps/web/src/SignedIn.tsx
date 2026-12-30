@@ -12,6 +12,7 @@ import { ExercisesScreen } from './screens/ExercisesScreen.tsx';
 import { ExerciseStatsScreen } from './screens/ExerciseStatsScreen.tsx';
 import { HistoryScreen } from './screens/HistoryScreen.tsx';
 import { NewScreen } from './screens/NewScreen.tsx';
+import { InbodyScreen } from './screens/InbodyScreen.tsx';
 import { PhotosScreen } from './screens/PhotosScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
@@ -98,6 +99,7 @@ export function SignedIn({ me, onSignedOut, onProfileChanged }: Props) {
         <ProfileScreen me={me} onChanged={onProfileChanged} onSignedOut={onSignedOut} />
       )}
       {route.screen === 'body' && <BodyScreen />}
+      {route.screen === 'inbody' && <InbodyScreen />}
       {route.screen === 'photos' && <PhotosScreen kind={route.kind} />}
     </QueryClientProvider>
   );

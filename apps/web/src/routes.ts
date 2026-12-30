@@ -4,7 +4,7 @@ import type { HistoryFilter } from './api.ts';
 export type Route =
   | { screen: 'history'; filter: HistoryFilter }
   | { screen: 'workout' | 'edit'; id: string }
-  | { screen: 'new' | 'profile' | 'exercises' | 'body' }
+  | { screen: 'new' | 'profile' | 'exercises' | 'body' | 'inbody' }
   | { screen: 'photos'; kind: PhotoKind | null }
   | { screen: 'stats'; period: string | null }
   | { screen: 'exercise-stats'; id: string };
@@ -25,6 +25,7 @@ export function parseRoute(location: string): Route {
   if (pathname === '/profile') return { screen: 'profile' };
   if (pathname === '/exercises') return { screen: 'exercises' };
   if (pathname === '/body') return { screen: 'body' };
+  if (pathname === '/inbody') return { screen: 'inbody' };
   if (pathname === '/photos') {
     const photo = photoKindSchema.safeParse(searchParams.get('kind'));
     return { screen: 'photos', kind: photo.success ? photo.data : null };
