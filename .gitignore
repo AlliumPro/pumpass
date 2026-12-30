@@ -1,0 +1,23 @@
+# Личные данные: экспорт канала и фото никогда не попадают в репозиторий
+result.json
+photos/
+tools/import/out/
+
+# Секреты
+.env
+.env.*
+!.env.example
+
+# Зависимости и сборка
+node_modules/
+dist/
+.vercel/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+
+# Система и редакторы
+.DS_Store
+Thumbs.db
+*.log
