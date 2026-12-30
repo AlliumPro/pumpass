@@ -8,6 +8,10 @@ import { createDb, type Db } from './db/client.ts';
 import { readAuthConfig } from './env.ts';
 import { apiError } from './errors.ts';
 import { exerciseRoutes } from './exercises/routes.ts';
+import { measurementRoutes } from './body/routes.ts';
+import { photoRoutes } from './photos/routes.ts';
+import { blobStore, type PhotoStore } from './photos/store.ts';
+import { profileRoutes } from './profile/routes.ts';
 import { workoutRoutes } from './workouts/routes.ts';
 
 type AppOptions = {
@@ -15,9 +19,10 @@ type AppOptions = {
   /** Подменяются в тестах. */
   db?: Db;
   keys?: JWTVerifyGetKey;
+  photos?: PhotoStore | null;
 };
 
-export function createApp({ env, db, keys = telegramKeys }: AppOptions) {
+export function createApp({ env, db, keys = telegramKeys, photos = blobStore(env) }: AppOptions) {
   const app = new Hono().basePath('/api');
 
   const config = readAuthConfig(env);
@@ -27,8 +32,9 @@ export function createApp({ env, db, keys = telegramKeys }: AppOptions) {
   app.use(secureHeaders());
   app.use(async (c, next) => {
     await next();
-    // Ответы зависят от того, кто спрашивает, и не должны оседать в кэшах.
-    c.header('Cache-Control', 'no-store');
+    // Ответы зависят от того, кто спрашивает, и не должны оседать в кэшах. Файлы фото задают
+    // свой срок сами.
+    if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store');
   });
 
   app.get('/health', (c) => c.json<Health>({ status: 'ok' }));
@@ -59,6 +65,9 @@ export function createApp({ env, db, keys = telegramKeys }: AppOptions) {
   };
   app.route('/', workoutRoutes(signedIn));
   app.route('/', exerciseRoutes(signedIn));
+  app.route('/', measurementRoutes(signedIn));
+  app.route('/', photoRoutes(signedIn, photos));
+  app.route('/', profileRoutes(signedIn));
 
   app.notFound((c) => c.json(apiError('NOT_FOUND', 'Not found'), 404));
   app.onError((error, c) => {
