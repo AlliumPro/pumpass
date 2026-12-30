@@ -33,7 +33,7 @@ const workout = (
   })),
 });
 
-const empty: History = { templates: {}, last: {} };
+const empty: History = { templates: {}, last: {}, best: {} };
 
 describe('applyWorkout', () => {
   it('keeps confirmed sets only and asks to confirm them again', () => {

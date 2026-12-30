@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { addToBest } from './records.ts';
 import {
   exerciseSchema,
   workoutKindSchema,
@@ -29,9 +30,14 @@ export const planSchema = z.object({
   exercises: z.array(exerciseSchema),
   templates: z.partialRecord(workoutKindSchema, templateSchema),
   last: z.record(z.uuid(), z.object({ date: z.iso.date(), sets })),
+  /** Лучшее за всё время: с ним сравнивается новая тренировка, даже без сети. */
+  best: z.record(
+    z.uuid(),
+    z.object({ weight: z.number().nullable(), oneRm: z.number().nullable() }),
+  ),
 });
 export type Plan = z.infer<typeof planSchema>;
-export type History = Pick<Plan, 'templates' | 'last'>;
+export type History = Pick<Plan, 'templates' | 'last' | 'best'>;
 
 /** Учитывает одну тренировку. Более старая не перебивает более новую. */
 export function applyWorkout(
@@ -53,12 +59,17 @@ export function applyWorkout(
   if (date >= (templates[kind]?.date ?? '')) templates[kind] = { date, exercises: entries };
 
   const last = { ...history.last };
+  const best = { ...history.best };
+  for (const entry of exercises) {
+    const done = entry.skipped ? [] : entry.sets.filter((set) => set.done);
+    if (done.length) best[entry.exerciseId] = addToBest(best[entry.exerciseId], done);
+  }
   for (const entry of entries) {
     if (entry.sets.length && date >= (last[entry.exerciseId]?.date ?? '')) {
       last[entry.exerciseId] = { date, sets: entry.sets };
     }
   }
-  return { templates, last };
+  return { templates, last, best };
 }
 
 const rotation: WorkoutKind[] = ['push', 'pull', 'leg'];
