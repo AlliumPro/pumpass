@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+
+/* Временное оформление: настоящие токены появятся вместе с дизайн-системой. */
+html {
+  color-scheme: dark;
+  background: #171412;
+  color: #f5efe9;
+}
