@@ -1,11 +1,14 @@
 import type { Me } from '@pumpass/shared';
 import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { ApiError } from './api.ts';
+import { usePlan, useSync } from './plan.ts';
 import { savedScroll, useLocation } from './router.ts';
 import { parseRoute } from './routes.ts';
 import { EditScreen } from './screens/EditScreen.tsx';
+import { ExercisesScreen } from './screens/ExercisesScreen.tsx';
 import { HistoryScreen } from './screens/HistoryScreen.tsx';
+import { NewScreen } from './screens/NewScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { WorkoutScreen } from './screens/WorkoutScreen.tsx';
 
@@ -16,6 +19,29 @@ type Props = {
 };
 
 const clientError = (error: Error) => error instanceof ApiError && error.status < 500;
+
+/**
+ * Пока приложение открыто: держит план тренировок на телефоне и отправляет то, что ждёт сети.
+ */
+function Background({ userId, onSignedOut }: { userId: string; onSignedOut: () => void }) {
+  const sync = useSync(userId, onSignedOut);
+  usePlan(userId);
+
+  useEffect(() => {
+    const retry = () => {
+      if (document.visibilityState === 'visible') void sync();
+    };
+    retry();
+    window.addEventListener('online', retry);
+    document.addEventListener('visibilitychange', retry);
+    return () => {
+      window.removeEventListener('online', retry);
+      document.removeEventListener('visibilitychange', retry);
+    };
+  }, [sync]);
+
+  return null;
+}
 
 export function SignedIn({ me, onSignedOut }: Props) {
   const location = useLocation();
@@ -30,9 +56,12 @@ export function SignedIn({ me, onSignedOut }: Props) {
         }),
         defaultOptions: {
           queries: {
+            // Без сети запрос должен сразу отвечать ошибкой, а не ждать молча.
+            networkMode: 'always',
             staleTime: 30_000,
             retry: (failures, error) => !clientError(error) && failures < 2,
           },
+          mutations: { networkMode: 'always' },
         },
       }),
   );
@@ -45,9 +74,14 @@ export function SignedIn({ me, onSignedOut }: Props) {
 
   return (
     <QueryClientProvider client={client}>
-      {route.screen === 'history' && <HistoryScreen me={me} filter={route.filter} />}
+      <Background userId={me.id} onSignedOut={onSignedOut} />
+      {route.screen === 'history' && (
+        <HistoryScreen me={me} filter={route.filter} onSignedOut={onSignedOut} />
+      )}
+      {route.screen === 'new' && <NewScreen me={me} onSignedOut={onSignedOut} />}
+      {route.screen === 'exercises' && <ExercisesScreen />}
       {route.screen === 'workout' && <WorkoutScreen key={route.id} id={route.id} />}
-      {route.screen === 'edit' && <EditScreen key={route.id} id={route.id} />}
+      {route.screen === 'edit' && <EditScreen key={route.id} id={route.id} userId={me.id} />}
       {route.screen === 'profile' && <ProfileScreen me={me} onSignedOut={onSignedOut} />}
     </QueryClientProvider>
   );

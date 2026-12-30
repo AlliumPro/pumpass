@@ -1,8 +1,10 @@
-import type { AuthConfig, Me } from '@pumpass/shared';
+import { meSchema, type AuthConfig, type Me } from '@pumpass/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { getAuthConfig, getMe } from './api.ts';
+import { meKey } from './offline.ts';
 import { SignInScreen } from './screens/SignInScreen.tsx';
 import { SignedIn } from './SignedIn.tsx';
+import { readStored, writeStored } from './storage.ts';
 import { Button } from './ui/Button.tsx';
 import { Logo } from './ui/Logo.tsx';
 
@@ -15,11 +17,14 @@ type State =
 async function loadState(): Promise<State> {
   try {
     const me = await getMe();
+    writeStored(meKey, me);
     return me
       ? { status: 'signed-in', me }
       : { status: 'signed-out', config: await getAuthConfig() };
   } catch {
-    return { status: 'unreachable' };
+    // Без сети приложение открывается от имени вошедшего раньше: тренировку можно начать и в подвале.
+    const me = readStored(meKey, meSchema);
+    return me ? { status: 'signed-in', me } : { status: 'unreachable' };
   }
 }
 

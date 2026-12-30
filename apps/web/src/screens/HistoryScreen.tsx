@@ -1,14 +1,18 @@
 import type { Me, WorkoutSummary } from '@pumpass/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { getWorkouts, type HistoryFilter } from '../api.ts';
+import { activeKey, activeSchema } from '../offline.ts';
 import { dayOfMonth, groupByMonth, weekday } from '../format.ts';
 import { navigate } from '../router.ts';
+import { useStored } from '../storage.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button } from '../ui/Button.tsx';
+import { buttonClass } from '../ui/button.ts';
 import { kindList, kinds } from '../ui/kinds.ts';
 import { Link } from '../ui/Link.tsx';
 import { Logo } from '../ui/Logo.tsx';
 import { Page, Pending } from '../ui/Page.tsx';
+import { PendingList } from './PendingList.tsx';
 
 const SHOWN_EXERCISES = 3;
 
@@ -74,7 +78,10 @@ function WorkoutRow({ workout }: { workout: WorkoutSummary }) {
   );
 }
 
-export function HistoryScreen({ me, filter }: { me: Me; filter: HistoryFilter }) {
+type Props = { me: Me; filter: HistoryFilter; onSignedOut: () => void };
+
+export function HistoryScreen({ me, filter, onSignedOut }: Props) {
+  const active = useStored(activeKey(me.id), activeSchema);
   const query = useInfiniteQuery({
     queryKey: ['workouts', filter.kind, filter.review],
     queryFn: ({ pageParam }) => getWorkouts(filter, pageParam),
@@ -125,6 +132,8 @@ export function HistoryScreen({ me, filter }: { me: Me; filter: HistoryFilter })
         )}
       </nav>
 
+      <PendingList userId={me.id} onSignedOut={onSignedOut} />
+
       {!query.data && <Pending error={query.error} retry={() => void query.refetch()} />}
 
       {first?.total === 0 && (
@@ -153,6 +162,12 @@ export function HistoryScreen({ me, filter }: { me: Me; filter: HistoryFilter })
           {query.isFetchingNextPage ? 'Loading…' : 'Show more'}
         </Button>
       )}
+
+      <footer className="sticky bottom-0 -mx-3 mt-auto flex flex-col bg-bg px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <Link href="/new" className={buttonClass()}>
+          {active ? 'Continue workout' : 'New workout'}
+        </Link>
+      </footer>
     </Page>
   );
 }
