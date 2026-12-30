@@ -1,5 +1,6 @@
 import {
   applyWorkout,
+  emptyHistory,
   type History,
   type Log,
   type Plan,
@@ -162,6 +163,18 @@ export async function getWorkout(db: Db, userId: string, id: string): Promise<Wo
   };
 }
 
+/** Залы заводятся сами по названию: телефон может придумать новый и без сети. */
+async function gymByName(db: Db, userId: string, name: string) {
+  const [found] = await db
+    .select({ id: gym.id })
+    .from(gym)
+    .where(and(eq(gym.userId, userId), sql`lower(${gym.name}) = lower(${name})`));
+  if (found) return found.id;
+
+  const [created] = await db.insert(gym).values({ userId, name }).returning({ id: gym.id });
+  return created!.id;
+}
+
 export type SaveResult = 'saved' | 'not-found' | 'unknown-exercise';
 
 /**
@@ -188,6 +201,7 @@ export async function saveWorkout(
       .select({ id: workoutType.id })
       .from(workoutType)
       .where(and(isNull(workoutType.userId), eq(workoutType.slug, input.kind)));
+    const gymId = input.gym ? await gymByName(tx, userId, input.gym) : null;
     // Чужой ID здесь не перезаписывается: ни вставка, ни обновление его не тронут.
     await tx
       .insert(workout)
@@ -198,6 +212,7 @@ export async function saveWorkout(
       .set({
         date: input.date,
         typeId: type!.id,
+        gymId,
         title: input.title || null,
         note: input.note || null,
       })
@@ -263,6 +278,7 @@ async function readHistory(db: Db, userId: string) {
       workoutId: workout.id,
       date: workout.date,
       kind: workoutType.slug,
+      gym: gym.name,
       entryId: workoutExercise.id,
       exerciseId: workoutExercise.exerciseId,
       skipped: workoutExercise.skipped,
@@ -271,6 +287,7 @@ async function readHistory(db: Db, userId: string) {
     })
     .from(workout)
     .innerJoin(workoutType, eq(workout.typeId, workoutType.id))
+    .leftJoin(gym, eq(workout.gymId, gym.id))
     .leftJoin(workoutExercise, eq(workoutExercise.workoutId, workout.id))
     .leftJoin(workoutSet, eq(workoutSet.workoutExerciseId, workoutExercise.id))
     .where(eq(workout.userId, userId))
@@ -287,6 +304,7 @@ async function readHistory(db: Db, userId: string) {
     id: list[0]!.workoutId,
     date: list[0]!.date,
     kind: list[0]!.kind as WorkoutKind,
+    gym: list[0]!.gym,
     exercises: groupBy(
       list.filter((row) => row.entryId !== null),
       (row) => row.entryId!,
@@ -301,7 +319,7 @@ async function readHistory(db: Db, userId: string) {
 
 /** Образцы, последние и лучшие результаты. */
 export async function getPlan(db: Db, userId: string): Promise<Plan> {
-  let history: History = { templates: {}, last: {}, best: {} };
+  let history: History = emptyHistory;
   for (const item of await readHistory(db, userId)) history = applyWorkout(history, item);
 
   return { exercises: await listExercises(db, userId), ...history };

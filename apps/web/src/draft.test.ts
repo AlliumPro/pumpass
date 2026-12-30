@@ -46,6 +46,7 @@ describe('draft', () => {
         kind: 'push',
         title: null,
         note: null,
+        gym: null,
         exercises: [
           {
             exerciseId: workout.exercises[0]!.exerciseId,
@@ -87,6 +88,9 @@ const squat = '00000000-0000-4000-8000-000000000003';
 const unconfirmed = { ...set, done: false, note: null };
 
 const plan: Plan = {
+  gymBest: {},
+  gyms: [],
+  lastGym: null,
   exercises: [
     { id: bench, name: 'Bench', muscle: 'chest', own: false },
     { id: squat, name: 'Squat', muscle: 'quads', own: false },

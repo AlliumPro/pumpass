@@ -9,6 +9,7 @@ const input: WorkoutInput = {
   kind: 'push',
   title: null,
   note: null,
+  gym: null,
   exercises: [],
 };
 

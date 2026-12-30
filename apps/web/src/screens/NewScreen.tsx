@@ -1,5 +1,6 @@
-import { suggestKind, type Me, type Plan, type WorkoutKind } from '@pumpass/shared';
+import { suggestKind, workoutRecords, type Me, type Plan, type WorkoutKind } from '@pumpass/shared';
 import { useState } from 'react';
+import { celebrate } from '../celebration.ts';
 import { finishDraft, startDraft, type Draft } from '../draft.ts';
 import { longDate, today } from '../format.ts';
 import { activeKey, activeSchema, queueWorkout, type ActiveWorkout } from '../offline.ts';
@@ -12,6 +13,7 @@ import { Card } from '../ui/Card.tsx';
 import { kindList, kinds } from '../ui/kinds.ts';
 import { BackButton, Page, Pending } from '../ui/Page.tsx';
 import { ExerciseList } from './ExerciseList.tsx';
+import { GymField } from './GymField.tsx';
 
 const field = 'w-full rounded-control border-2 border-line bg-card px-3 text-lg';
 const action = 'min-h-12 flex-1 rounded-control border-2 border-line font-bold';
@@ -93,12 +95,18 @@ function Active({ workout, plan, userId, onSignedOut }: ActiveProps) {
     if (result.unconfirmed && !confirmed) return setAsking(result);
 
     setFinishing(true);
+    // Сравнивается с тем, что было до этой тренировки, поэтому раньше очереди.
+    const wins = workoutRecords(plan, result.input).map((win) => ({
+      ...win,
+      name: draft.exercises.find((entry) => entry.exerciseId === win.exerciseId)?.name ?? '',
+    }));
     // Сначала в очередь, и только потом стирается черновик: так тренировка не теряется.
     if (!queueWorkout(userId, workout.id, result.input)) {
       setFinishing(false);
       return setProblem('This phone would not save the workout. Free some space and try again.');
     }
     writeStored(key, null);
+    celebrate(wins);
     navigate('/', { replace: true });
     const sent = await sync();
     if (sent.some((item) => item.id === workout.id) && window.location.pathname === '/') {
@@ -125,6 +133,7 @@ function Active({ workout, plan, userId, onSignedOut }: ActiveProps) {
         aria-label="Date"
         className={`${field} h-13`}
       />
+      <GymField value={draft.gym} gyms={plan.gyms} onChange={(gym) => update({ gym })} />
 
       <ExerciseList
         exercises={draft.exercises}
