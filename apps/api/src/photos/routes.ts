@@ -27,14 +27,10 @@ export function photoRoutes(options: SignedInOptions, store: PhotoStore | null) 
   const guard = signedIn(options);
 
   return new Hono<SignedInEnv>()
-    .get('/photos', guard, async (c) =>
-      c.json(await repository.listPhotos(c.var.db, c.var.userId)),
-    )
+    .get('/photos', guard, async (c) => c.json(await repository.listPhotos(c.var.db, c.var.userId)))
     .get('/photos/:id', guard, async (c) => {
       const id = idSchema.safeParse(c.req.param('id'));
-      const found = id.success
-        ? await repository.findPhoto(c.var.db, c.var.userId, id.data)
-        : null;
+      const found = id.success ? await repository.findPhoto(c.var.db, c.var.userId, id.data) : null;
       if (!found) return c.json(notFound, 404);
       if (!store) return c.json(off, 503);
 
@@ -76,15 +72,12 @@ export function photoRoutes(options: SignedInOptions, store: PhotoStore | null) 
       if (!input.success) return c.json(apiError('BAD_REQUEST', 'Invalid photo'), 400);
 
       const saved =
-        id.success &&
-        (await repository.updatePhoto(c.var.db, c.var.userId, id.data, input.data));
+        id.success && (await repository.updatePhoto(c.var.db, c.var.userId, id.data, input.data));
       return saved ? c.body(null, 204) : c.json(notFound, 404);
     })
     .delete('/photos/:id', guard, async (c) => {
       const id = idSchema.safeParse(c.req.param('id'));
-      const found = id.success
-        ? await repository.findPhoto(c.var.db, c.var.userId, id.data)
-        : null;
+      const found = id.success ? await repository.findPhoto(c.var.db, c.var.userId, id.data) : null;
       if (!found) return c.json(notFound, 404);
       if (!store) return c.json(off, 503);
 

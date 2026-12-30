@@ -5,7 +5,9 @@ import { Button } from './Button.tsx';
 
 export function Page({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-3 py-4">{children}</main>
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-3 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
+      {children}
+    </main>
   );
 }
 

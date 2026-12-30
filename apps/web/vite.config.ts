@@ -8,9 +8,11 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // Новую версию включает сам человек: страница не перезагрузится посреди ввода.
+      registerType: 'prompt',
       includeAssets: ['apple-touch-icon.png', 'icon.svg'],
       manifest: {
+        id: '/',
         name: 'PumpAss',
         short_name: 'PumpAss',
         description: 'Workout log',
