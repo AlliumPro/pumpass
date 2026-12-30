@@ -9,23 +9,30 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['apple-touch-icon.png'],
+      includeAssets: ['apple-touch-icon.png', 'icon.svg'],
       manifest: {
         name: 'PumpAss',
         short_name: 'PumpAss',
-        description: 'Дневник тренировок',
-        lang: 'ru',
+        description: 'Workout log',
+        lang: 'en',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#171412',
-        background_color: '#171412',
+        theme_color: '#14171a',
+        background_color: '#14171a',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          {
+            src: 'icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
         ],
       },
       workbox: {
+        // Кириллица и латиница нужны офлайн, остальные наборы шрифтов грузятся по требованию.
+        globPatterns: ['**/*.{js,css,html}', '**/*-{latin,cyrillic}-wght-*.woff2'],
         // Запросы к API, включая возврат из Telegram, должны доходить до сервера.
         navigateFallbackDenylist: [/^\/api\//],
       },

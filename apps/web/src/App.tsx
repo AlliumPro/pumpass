@@ -1,14 +1,18 @@
 import type { AuthCheck } from '@pumpass/shared';
 import { useEffect, useState } from 'react';
 import { getAuthCheck, getHealth, resetAuthCheck } from './api.ts';
+import { Button } from './ui/Button.tsx';
+import { buttonClass } from './ui/button.ts';
+import { Card } from './ui/Card.tsx';
+import { Logo } from './ui/Logo.tsx';
 
 const loginMessages: Record<string, string> = {
-  ok: 'Telegram подтвердил вход',
-  cancelled: 'Вход отменён',
-  failed: 'Telegram не подтвердил вход',
-  'bad-state': 'Ответ не совпал с запросом, попробуйте ещё раз',
-  'no-flow': 'Вход начат в другом окне: cookie потерялась по дороге',
-  'not-configured': 'Вход ещё не настроен на сервере',
+  ok: 'Telegram confirmed the sign-in',
+  cancelled: 'Sign-in cancelled',
+  failed: 'Telegram did not confirm the sign-in',
+  'bad-state': 'The response did not match the request, try again',
+  'no-flow': 'Sign-in started in another window: the cookie got lost on the way',
+  'not-configured': 'Sign-in is not set up on the server yet',
 };
 
 export function App() {
@@ -34,41 +38,42 @@ export function App() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-5 py-10">
       <header>
-        <h1 className="text-4xl font-black">PumpAss</h1>
-        <p className="opacity-70">Пробная сборка: проверяем деплой и вход</p>
+        <h1>
+          <Logo />
+        </h1>
+        <p className="mt-2 text-muted">Trial build: checking deployment and sign-in</p>
       </header>
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-        <dt className="opacity-70">Сервер</dt>
-        <dd>{apiOk === null ? 'проверяем…' : apiOk ? 'отвечает' : 'не отвечает'}</dd>
-        <dt className="opacity-70">Режим</dt>
-        <dd>{standalone ? 'установленное приложение' : 'вкладка браузера'}</dd>
-      </dl>
+      <Card>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+          <dt className="text-muted">Server</dt>
+          <dd>{apiOk === null ? 'checking…' : apiOk ? 'responding' : 'not responding'}</dd>
+          <dt className="text-muted">Mode</dt>
+          <dd>{standalone ? 'installed app' : 'browser tab'}</dd>
+        </dl>
+      </Card>
 
       {result && <p role="status">{loginMessages[result] ?? result}</p>}
 
       {check?.profile ? (
-        <section className="flex items-center gap-4">
+        <Card className="flex items-center gap-4">
           {check.profile.picture && (
             <img src={check.profile.picture} alt="" className="size-16 rounded-full" />
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate font-bold">{check.profile.name}</p>
-            <p className="opacity-70">ID {check.profile.id}</p>
+            <p className="text-muted">ID {check.profile.id}</p>
           </div>
-          <button type="button" onClick={reset} className="min-h-12 underline">
-            Сбросить
-          </button>
-        </section>
+          <Button variant="secondary" onClick={reset}>
+            Reset
+          </Button>
+        </Card>
       ) : check?.configured ? (
-        <a
-          href="/api/auth-check/telegram"
-          className="flex min-h-14 items-center justify-center rounded-full bg-[#ffb38a] font-bold text-[#171412]"
-        >
-          Проверить вход через Telegram
+        <a href="/api/auth-check/telegram" className={buttonClass()}>
+          Test Telegram sign-in
         </a>
       ) : (
-        check && <p>Вход через Telegram ещё не настроен.</p>
+        check && <p>Telegram sign-in is not set up yet.</p>
       )}
     </main>
   );
