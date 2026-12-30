@@ -6,13 +6,22 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
     "build": "esbuild src/vercel.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:@pumpass/shared=../../packages/shared/src/index.ts --outfile=dist/vercel.js",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.2.0",
     "@pumpass/shared": "^0.1.0",
+    "drizzle-orm": "^0.45.4",
     "hono": "^4.13.28",
     "jose": "^6.3.1",
+    "pg": "^8.23.1",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11"
   }
 }
