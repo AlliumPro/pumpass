@@ -1,6 +1,6 @@
-import type { Workout } from '@pumpass/shared';
+import type { Plan, Workout } from '@pumpass/shared';
 import { describe, expect, it } from 'vitest';
-import { fromDraft, move, newSet, toDraft } from './draft.ts';
+import { finishDraft, fromDraft, moveTo, newSet, startDraft, toDraft } from './draft.ts';
 
 const set = {
   weight: 42.5,
@@ -76,7 +76,72 @@ describe('draft', () => {
   });
 
   it('moves items and stops at the ends', () => {
-    expect(move([1, 2, 3], 0, 1)).toEqual([2, 1, 3]);
-    expect(move([1, 2, 3], 0, -1)).toEqual([1, 2, 3]);
+    expect(moveTo([1, 2, 3], 0, 2)).toEqual([2, 3, 1]);
+    expect(moveTo([1, 2, 3], 2, 0)).toEqual([3, 1, 2]);
+    expect(moveTo([1, 2, 3], 0, -1)).toEqual([1, 2, 3]);
+  });
+});
+
+const bench = workout.exercises[0]!.exerciseId;
+const squat = '00000000-0000-4000-8000-000000000003';
+const unconfirmed = { ...set, done: false, note: null };
+
+const plan: Plan = {
+  exercises: [
+    { id: bench, name: 'Bench', muscle: 'chest', own: false },
+    { id: squat, name: 'Squat', muscle: 'quads', own: false },
+  ],
+  templates: {
+    push: {
+      date: '2030-01-05',
+      exercises: [
+        { exerciseId: squat, note: 'seat 4', sets: [] },
+        { exerciseId: bench, note: null, sets: [unconfirmed] },
+      ],
+    },
+  },
+  last: { [squat]: { date: '2030-01-01', sets: [{ ...unconfirmed, weight: 100 }] } },
+};
+
+describe('new workout', () => {
+  it('copies the last one of this kind, taking real results for what was skipped', () => {
+    const draft = startDraft(plan, 'push', '2030-01-09');
+
+    expect(draft.exercises.map((entry) => [entry.name, entry.sets[0]!.weight])).toEqual([
+      ['Squat', '100'],
+      ['Bench', '42.5'],
+    ]);
+    expect(draft.exercises[0]).toMatchObject({ lastNote: 'seat 4', note: '', skipped: false });
+    expect(draft.exercises.flatMap((entry) => entry.sets).some((item) => item.done)).toBe(false);
+  });
+
+  it('starts empty when this kind was never done', () => {
+    expect(startDraft(plan, 'leg', '2030-01-09').exercises).toEqual([]);
+  });
+
+  it('keeps ticked sets only and marks the rest skipped', () => {
+    const draft = startDraft(plan, 'push', '2030-01-09');
+    draft.exercises[1]!.sets[0]!.done = true;
+    draft.exercises[1]!.sets.push(newSet(draft.exercises[1]!.sets[0]!));
+
+    const result = finishDraft(draft);
+
+    expect(result).toMatchObject({
+      unconfirmed: 2,
+      input: {
+        exercises: [
+          { exerciseId: squat, skipped: true, sets: [] },
+          { exerciseId: bench, skipped: false, sets: [{ weight: 42.5, done: true }] },
+        ],
+      },
+    });
+  });
+
+  it('does not finish with nothing ticked or with an empty ticked set', () => {
+    const draft = startDraft(plan, 'push', '2030-01-09');
+    expect(finishDraft(draft)).toEqual({ error: 'Tick at least one set.' });
+
+    draft.exercises[0]!.sets[0] = { ...newSet(), done: true };
+    expect(finishDraft(draft)).toEqual({ error: 'Add reps to the ticked sets in Squat.' });
   });
 });
