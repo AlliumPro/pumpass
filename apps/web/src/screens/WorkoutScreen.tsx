@@ -1,7 +1,8 @@
-import type { Workout, WorkoutSet } from '@pumpass/shared';
+import { recordEvents, type Workout, type WorkoutSet } from '@pumpass/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWorkout, markReviewed } from '../api.ts';
 import { formatAmount, formatWeight, longDate } from '../format.ts';
+import { useLog } from '../log.ts';
 import { Button } from '../ui/Button.tsx';
 import { buttonClass } from '../ui/button.ts';
 import { Card } from '../ui/Card.tsx';
@@ -72,7 +73,20 @@ function ReviewCard({ workout }: { workout: Workout }) {
   );
 }
 
+/** Упражнения, в которых эта тренировка побила рекорд за всё время. */
+function useRecords(id: string) {
+  const log = useLog().data;
+  return new Set(
+    log
+      ? recordEvents(log)
+          .filter((event) => event.workoutId === id)
+          .map((event) => event.exerciseId)
+      : [],
+  );
+}
+
 export function WorkoutScreen({ id }: { id: string }) {
+  const records = useRecords(id);
   const query = useQuery({ queryKey: ['workout', id], queryFn: () => getWorkout(id) });
   const workout = query.data;
 
@@ -107,6 +121,11 @@ export function WorkoutScreen({ id }: { id: string }) {
                 className={`font-display text-3xl leading-tight font-bold uppercase ${entry.skipped ? 'text-muted' : ''}`}
               >
                 {entry.name}
+                {records.has(entry.exerciseId) && (
+                  <span className="ml-2 rounded-control bg-accent px-1.5 align-middle text-lg text-on-accent">
+                    PR
+                  </span>
+                )}
               </h2>
               {entry.skipped && <p className="font-bold text-muted">Skipped</p>}
               {entry.note && <p className="mb-1 text-muted">{entry.note}</p>}

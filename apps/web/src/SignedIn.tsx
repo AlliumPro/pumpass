@@ -2,6 +2,7 @@ import type { Me } from '@pumpass/shared';
 import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { ApiError } from './api.ts';
+import { Celebration } from './Celebration.tsx';
 import { usePlan, useSync } from './plan.ts';
 import { savedScroll, useLocation } from './router.ts';
 import { parseRoute } from './routes.ts';
@@ -77,6 +78,7 @@ export function SignedIn({ me, onSignedOut }: Props) {
   return (
     <QueryClientProvider client={client}>
       <Background userId={me.id} onSignedOut={onSignedOut} />
+      <Celebration />
       {route.screen === 'history' && (
         <HistoryScreen me={me} filter={route.filter} onSignedOut={onSignedOut} />
       )}

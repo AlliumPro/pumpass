@@ -10,6 +10,7 @@ import { Card } from '../ui/Card.tsx';
 import { kindList, kinds } from '../ui/kinds.ts';
 import { BackButton, Page, Pending } from '../ui/Page.tsx';
 import { ExerciseList } from './ExerciseList.tsx';
+import { GymField } from './GymField.tsx';
 
 const field = 'w-full rounded-control border-2 border-line bg-card px-3 text-lg';
 const action = 'min-h-12 flex-1 rounded-control border-2 border-line font-bold disabled:opacity-40';
@@ -95,6 +96,8 @@ function Editor({ workout, plan }: { workout: Workout; plan: Plan }) {
         rows={2}
         className={`${field} py-2`}
       />
+
+      <GymField value={draft.gym} gyms={plan.gyms} onChange={(gym) => update({ gym })} />
 
       <ExerciseList
         exercises={draft.exercises}

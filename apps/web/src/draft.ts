@@ -45,6 +45,8 @@ export const draftSchema = z.object({
   kind: workoutKindSchema,
   title: z.string(),
   note: z.string(),
+  /** Пустая строка — зал не указан. Так же читаются черновики, начатые до залов. */
+  gym: z.string().default(''),
   exercises: z.array(draftExerciseSchema),
 });
 export type Draft = z.infer<typeof draftSchema>;
@@ -68,13 +70,14 @@ function draftSet({ weight, reps, durationSec, ...set }: WorkoutSet): DraftSet {
 }
 
 export function toDraft(
-  workout: Pick<Workout, 'date' | 'kind' | 'title' | 'note' | 'exercises'>,
+  workout: Pick<Workout, 'date' | 'kind' | 'title' | 'note' | 'gym' | 'exercises'>,
 ): Draft {
   return {
     date: workout.date,
     kind: workout.kind,
     title: workout.title ?? '',
     note: workout.note ?? '',
+    gym: workout.gym ?? '',
     exercises: workout.exercises.map((entry) => ({
       key: nextKey(),
       exerciseId: entry.exerciseId,
@@ -132,7 +135,7 @@ export function startDraft(plan: Plan, kind: WorkoutKind, date: string): Draft {
     const exercise = plan.exercises.find((item) => item.id === entry.exerciseId);
     return exercise ? [plannedExercise(plan, exercise, entry.sets, entry.note)] : [];
   });
-  return { date, kind, title: '', note: '', exercises };
+  return { date, kind, title: '', note: '', gym: plan.lastGym?.name ?? '', exercises };
 }
 
 /** Переставляет элемент с одного места на другое; за края не выносит. */
@@ -180,6 +183,7 @@ export function fromDraft(draft: Draft): { input: WorkoutInput } | { error: stri
     kind: draft.kind,
     title: draft.title.trim() || null,
     note: draft.note.trim() || null,
+    gym: draft.gym.trim() || null,
     exercises,
   });
   return result.success ? { input: result.data } : { error: 'Some value is too long or too big.' };
