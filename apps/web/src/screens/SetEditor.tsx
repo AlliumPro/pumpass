@@ -21,6 +21,7 @@ export function SetEditor({ number, set, onChange }: Props) {
           aria-label={`${name} weight`}
           value={set.weight}
           onChange={(event) => onChange({ ...set, weight: event.target.value })}
+          onFocus={(event) => event.target.select()}
           className={digits}
         />
         <button
@@ -40,6 +41,7 @@ export function SetEditor({ number, set, onChange }: Props) {
               onChange={(event) =>
                 onChange({ ...set, time: { ...set.time!, value: event.target.value } })
               }
+              onFocus={(event) => event.target.select()}
               className={digits}
             />
             <span className="pointer-events-none absolute right-1.5 bottom-1 text-xs text-muted">
@@ -52,6 +54,7 @@ export function SetEditor({ number, set, onChange }: Props) {
             aria-label={`${name} reps`}
             value={set.reps}
             onChange={(event) => onChange({ ...set, reps: event.target.value })}
+            onFocus={(event) => event.target.select()}
             className={digits}
           />
         )}
