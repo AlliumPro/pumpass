@@ -1,26 +1,60 @@
-import type { Health } from '@pumpass/shared';
+import type { AuthConfig as PublicAuthConfig, Health, Me } from '@pumpass/shared';
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
-import { readTelegramConfig } from './env.ts';
-import { defaultOidcDeps, type OidcDeps } from './lib/telegram-oidc.ts';
-import { authCheckRoutes } from './routes/auth-check.ts';
+import type { JWTVerifyGetKey } from 'jose';
+import { createAuth } from './auth/auth.ts';
+import { telegramKeys } from './auth/telegram.ts';
+import { createDb, type Db } from './db/client.ts';
+import { readAuthConfig } from './env.ts';
 
 type AppOptions = {
   env: Record<string, string | undefined>;
-  oidc?: OidcDeps;
+  /** Подменяются в тестах. */
+  db?: Db;
+  keys?: JWTVerifyGetKey;
 };
 
-export function createApp({ env, oidc = defaultOidcDeps }: AppOptions) {
+const apiError = (code: string, message: string) => ({ error: { code, message } });
+
+export function createApp({ env, db, keys = telegramKeys }: AppOptions) {
   const app = new Hono().basePath('/api');
 
-  app.use(secureHeaders());
-  app.get('/health', (c) => c.json<Health>({ status: 'ok' }));
-  app.route('/auth-check', authCheckRoutes(readTelegramConfig(env), oidc));
+  const config = readAuthConfig(env);
+  const database = db ?? (env.DATABASE_URL ? createDb(env.DATABASE_URL) : undefined);
+  const auth = config && database ? createAuth(config, database, keys) : null;
 
-  app.notFound((c) => c.json({ error: { code: 'NOT_FOUND', message: 'Not found' } }, 404));
+  app.use(secureHeaders());
+  app.use(async (c, next) => {
+    await next();
+    // Ответы зависят от того, кто спрашивает, и не должны оседать в кэшах.
+    c.header('Cache-Control', 'no-store');
+  });
+
+  app.get('/health', (c) => c.json<Health>({ status: 'ok' }));
+
+  app.get('/auth-config', (c) =>
+    c.json<PublicAuthConfig>({
+      telegram: Boolean(auth && config?.telegram),
+      devLogin: Boolean(auth && config?.devLogin),
+    }),
+  );
+
+  app.on(['GET', 'POST'], '/auth/*', (c) =>
+    auth ? auth.handler(c.req.raw) : c.json(apiError('NOT_CONFIGURED', 'Sign-in is off'), 503),
+  );
+
+  app.get('/me', async (c) => {
+    const session = await auth?.api.getSession({ headers: c.req.raw.headers });
+    if (!session) return c.json(apiError('UNAUTHORIZED', 'Unauthorized'), 401);
+
+    const { id, name, image } = session.user;
+    return c.json<Me>({ id, name, image: image ?? null });
+  });
+
+  app.notFound((c) => c.json(apiError('NOT_FOUND', 'Not found'), 404));
   app.onError((error, c) => {
     console.error(error);
-    return c.json({ error: { code: 'INTERNAL_ERROR', message: 'Internal error' } }, 500);
+    return c.json(apiError('INTERNAL_ERROR', 'Internal error'), 500);
   });
 
   return app;
