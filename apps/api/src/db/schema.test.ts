@@ -1,22 +1,18 @@
-import { fileURLToPath } from 'node:url';
-import { PGlite } from '@electric-sql/pglite';
 import { exerciseNameKey } from '@pumpass/shared';
 import { count, eq, isNull } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/pglite';
-import { migrate } from 'drizzle-orm/pglite/migrator';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { catalogExercises } from './catalog/exercises.ts';
 import * as schema from './schema/index.ts';
 import { seedCatalog } from './seed.ts';
+import { createTestDb } from '../test/db.ts';
 
 const { exercise, exerciseAlias, gym, user, workout, workoutExercise, workoutSet, workoutType } =
   schema;
 
-const client = new PGlite();
-const db = drizzle({ client, schema, casing: 'snake_case' });
+let db: Awaited<ReturnType<typeof createTestDb>>;
 
 beforeAll(async () => {
-  await migrate(db, { migrationsFolder: fileURLToPath(new URL('../../drizzle', import.meta.url)) });
+  db = await createTestDb();
   await seedCatalog(db);
 }, 60_000);
 
