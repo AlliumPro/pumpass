@@ -5,7 +5,8 @@
   "type": "module",
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "tools/*"
   ],
   "engines": {
     "node": "22.x"
@@ -19,7 +20,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "db:migrate": "npm run db:migrate -w @pumpass/api",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
+    "import:parse": "npm run parse -w @pumpass/import --",
+    "import:load": "npm run load -w @pumpass/import --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
