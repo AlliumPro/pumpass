@@ -1,6 +1,10 @@
 import type { AuthCheck } from '@pumpass/shared';
 import { useEffect, useState } from 'react';
 import { getAuthCheck, getHealth, resetAuthCheck } from './api.ts';
+import { Button } from './ui/Button.tsx';
+import { buttonClass } from './ui/button.ts';
+import { Card } from './ui/Card.tsx';
+import { Logo } from './ui/Logo.tsx';
 
 const loginMessages: Record<string, string> = {
   ok: 'Telegram подтвердил вход',
@@ -34,37 +38,38 @@ export function App() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-5 py-10">
       <header>
-        <h1 className="text-4xl font-black">PumpAss</h1>
-        <p className="opacity-70">Пробная сборка: проверяем деплой и вход</p>
+        <h1>
+          <Logo />
+        </h1>
+        <p className="mt-2 text-muted">Пробная сборка: проверяем деплой и вход</p>
       </header>
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-        <dt className="opacity-70">Сервер</dt>
-        <dd>{apiOk === null ? 'проверяем…' : apiOk ? 'отвечает' : 'не отвечает'}</dd>
-        <dt className="opacity-70">Режим</dt>
-        <dd>{standalone ? 'установленное приложение' : 'вкладка браузера'}</dd>
-      </dl>
+      <Card>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+          <dt className="text-muted">Сервер</dt>
+          <dd>{apiOk === null ? 'проверяем…' : apiOk ? 'отвечает' : 'не отвечает'}</dd>
+          <dt className="text-muted">Режим</dt>
+          <dd>{standalone ? 'установленное приложение' : 'вкладка браузера'}</dd>
+        </dl>
+      </Card>
 
       {result && <p role="status">{loginMessages[result] ?? result}</p>}
 
       {check?.profile ? (
-        <section className="flex items-center gap-4">
+        <Card className="flex items-center gap-4">
           {check.profile.picture && (
             <img src={check.profile.picture} alt="" className="size-16 rounded-full" />
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate font-bold">{check.profile.name}</p>
-            <p className="opacity-70">ID {check.profile.id}</p>
+            <p className="text-muted">ID {check.profile.id}</p>
           </div>
-          <button type="button" onClick={reset} className="min-h-12 underline">
+          <Button variant="secondary" onClick={reset}>
             Сбросить
-          </button>
-        </section>
+          </Button>
+        </Card>
       ) : check?.configured ? (
-        <a
-          href="/api/auth-check/telegram"
-          className="flex min-h-14 items-center justify-center rounded-full bg-[#ffb38a] font-bold text-[#171412]"
-        >
+        <a href="/api/auth-check/telegram" className={buttonClass()}>
           Проверить вход через Telegram
         </a>
       ) : (
