@@ -12,6 +12,7 @@ import { useLog } from '../log.ts';
 import { usePlan } from '../plan.ts';
 import { BarChart } from '../ui/BarChart.tsx';
 import { Button } from '../ui/Button.tsx';
+import { buttonClass } from '../ui/button.ts';
 import { Card } from '../ui/Card.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { kindList, kinds } from '../ui/kinds.ts';
@@ -234,6 +235,9 @@ export function StatsScreen({ userId, period }: { userId: string; period: string
       ) : (
         <Pending error={query.error} retry={() => void query.refetch()} />
       )}
+      <Link href="/body" className={buttonClass('secondary')}>
+        Body measurements
+      </Link>
     </Page>
   );
 }

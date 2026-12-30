@@ -11,6 +11,9 @@ describe('parseRoute', () => {
     expect(parseRoute('/profile')).toEqual({ screen: 'profile' });
     expect(parseRoute('/new')).toEqual({ screen: 'new' });
     expect(parseRoute('/exercises')).toEqual({ screen: 'exercises' });
+    expect(parseRoute('/body')).toEqual({ screen: 'body' });
+    expect(parseRoute('/photos?kind=inbody')).toEqual({ screen: 'photos', kind: 'inbody' });
+    expect(parseRoute('/photos?kind=x')).toEqual({ screen: 'photos', kind: null });
     expect(parseRoute('/stats')).toEqual({ screen: 'stats', period: null });
     expect(parseRoute('/stats?period=all')).toMatchObject({ period: 'all' });
     expect(parseRoute('/stats?period=oops')).toMatchObject({ period: null });

@@ -1,10 +1,11 @@
-import { workoutKindSchema } from '@pumpass/shared';
+import { photoKindSchema, workoutKindSchema, type PhotoKind } from '@pumpass/shared';
 import type { HistoryFilter } from './api.ts';
 
 export type Route =
   | { screen: 'history'; filter: HistoryFilter }
   | { screen: 'workout' | 'edit'; id: string }
-  | { screen: 'new' | 'profile' | 'exercises' }
+  | { screen: 'new' | 'profile' | 'exercises' | 'body' }
+  | { screen: 'photos'; kind: PhotoKind | null }
   | { screen: 'stats'; period: string | null }
   | { screen: 'exercise-stats'; id: string };
 
@@ -23,6 +24,11 @@ export function parseRoute(location: string): Route {
   if (pathname === '/new') return { screen: 'new' };
   if (pathname === '/profile') return { screen: 'profile' };
   if (pathname === '/exercises') return { screen: 'exercises' };
+  if (pathname === '/body') return { screen: 'body' };
+  if (pathname === '/photos') {
+    const photo = photoKindSchema.safeParse(searchParams.get('kind'));
+    return { screen: 'photos', kind: photo.success ? photo.data : null };
+  }
 
   const kind = workoutKindSchema.safeParse(searchParams.get('kind'));
   return {

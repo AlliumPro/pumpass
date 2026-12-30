@@ -1,6 +1,7 @@
 import type { Me } from '@pumpass/shared';
-import { useState } from 'react';
-import { signOut } from '../api.ts';
+import { useState, type FormEvent } from 'react';
+import { signOut, updateAvatar, updateProfile } from '../api.ts';
+import { avatarImage } from '../image.ts';
 import { meKey } from '../offline.ts';
 import { writeStored } from '../storage.ts';
 import { Avatar } from '../ui/Avatar.tsx';
@@ -12,43 +13,108 @@ import { BackButton, Page } from '../ui/Page.tsx';
 
 type Props = {
   me: Me;
+  /** Имя или фото поменялись: приложение перечитывает профиль. */
+  onChanged: () => void;
   onSignedOut: () => void;
 };
 
-export function ProfileScreen({ me, onSignedOut }: Props) {
-  const [failed, setFailed] = useState(false);
+const links = [
+  ['/body', 'Body measurements'],
+  ['/photos', 'Progress photos'],
+  ['/exercises', 'My exercises'],
+] as const;
 
-  const leave = async () => {
-    setFailed(false);
+export function ProfileScreen({ me, onChanged, onSignedOut }: Props) {
+  const [name, setName] = useState(me.name);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const attempt = async (action: () => Promise<unknown>, message: string) => {
+    setBusy(true);
+    setProblem(null);
     try {
+      await action();
+    } catch {
+      setProblem(message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const changePhoto = (file: File | undefined) => {
+    if (!file) return;
+    void attempt(async () => {
+      await updateAvatar(await avatarImage(file));
+      onChanged();
+    }, 'Could not change the photo. Try another picture or check your connection.');
+  };
+
+  const rename = (event: FormEvent) => {
+    event.preventDefault();
+    void attempt(async () => {
+      await updateProfile(name.trim());
+      onChanged();
+    }, 'Could not save the name. Check your connection and try again.');
+  };
+
+  const leave = () =>
+    void attempt(async () => {
       await signOut();
       writeStored(meKey, null);
       onSignedOut();
-    } catch {
-      setFailed(true);
-    }
-  };
+    }, 'Could not sign out. Check your connection and try again.');
+
+  const changed = name.trim() !== '' && name.trim() !== me.name;
 
   return (
     <Page>
       <BackButton to="/" label="Workouts" />
-      <Card className="flex items-center gap-4">
-        <Avatar me={me} className="size-16 text-3xl" />
-        <h1 className="min-w-0 flex-1 truncate font-display text-3xl font-bold uppercase">
-          {me.name}
-        </h1>
+      <h1 className="font-display text-5xl leading-none font-black uppercase">Profile</h1>
+
+      <Card className="flex flex-col items-center gap-3">
+        <Avatar me={me} className="size-28 text-5xl" />
+        <label className={`${buttonClass('secondary')} cursor-pointer`}>
+          Change photo
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            disabled={busy}
+            onChange={(event) => {
+              changePhoto(event.target.files?.[0]);
+              event.target.value = '';
+            }}
+          />
+        </label>
+        <form onSubmit={rename} className="flex w-full gap-2">
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            aria-label="Name"
+            maxLength={64}
+            className="h-12 min-w-0 flex-1 rounded-control border-2 border-line bg-bg px-3 text-lg font-bold"
+          />
+          {changed && (
+            <Button type="submit" variant="secondary" disabled={busy}>
+              Save
+            </Button>
+          )}
+        </form>
       </Card>
-      <Link href="/exercises" className={buttonClass('secondary')}>
-        My exercises
-      </Link>
+
+      {links.map(([href, label]) => (
+        <Link key={href} href={href} className={buttonClass('secondary')}>
+          {label}
+        </Link>
+      ))}
 
       <div className="mt-auto flex flex-col gap-2">
-        {failed && (
+        {problem && (
           <p role="alert" className="font-bold">
-            Could not sign out. Check your connection and try again.
+            {problem}
           </p>
         )}
-        <Button variant="secondary" onClick={leave}>
+        <Button variant="secondary" disabled={busy} onClick={leave}>
           Sign out
         </Button>
       </div>

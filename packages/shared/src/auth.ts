@@ -15,3 +15,13 @@ export const meSchema = z.object({
 });
 
 export type Me = z.infer<typeof meSchema>;
+
+export const profileInputSchema = z.object({ name: z.string().trim().min(1).max(64) });
+
+/** Маленькая квадратная картинка прямо в строке: не нужно хранилище и работает без сети. */
+export const avatarInputSchema = z.object({
+  image: z
+    .string()
+    .max(200_000)
+    .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/),
+});
