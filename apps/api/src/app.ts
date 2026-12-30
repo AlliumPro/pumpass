@@ -8,6 +8,8 @@ import { createDb, type Db } from './db/client.ts';
 import { readAuthConfig } from './env.ts';
 import { apiError } from './errors.ts';
 import { exerciseRoutes } from './exercises/routes.ts';
+import { claudeRecognizer, type Recognizer } from './inbody/recognize.ts';
+import { inbodyRoutes } from './inbody/routes.ts';
 import { measurementRoutes } from './body/routes.ts';
 import { photoRoutes } from './photos/routes.ts';
 import { blobStore, type PhotoStore } from './photos/store.ts';
@@ -20,9 +22,16 @@ type AppOptions = {
   db?: Db;
   keys?: JWTVerifyGetKey;
   photos?: PhotoStore | null;
+  recognize?: Recognizer | null;
 };
 
-export function createApp({ env, db, keys = telegramKeys, photos = blobStore(env) }: AppOptions) {
+export function createApp({
+  env,
+  db,
+  keys = telegramKeys,
+  photos = blobStore(env),
+  recognize = claudeRecognizer(env.ANTHROPIC_API_KEY),
+}: AppOptions) {
   const app = new Hono().basePath('/api');
 
   const config = readAuthConfig(env);
@@ -68,6 +77,7 @@ export function createApp({ env, db, keys = telegramKeys, photos = blobStore(env
   app.route('/', measurementRoutes(signedIn));
   app.route('/', photoRoutes(signedIn, photos));
   app.route('/', profileRoutes(signedIn));
+  app.route('/', inbodyRoutes(signedIn, photos, recognize));
 
   app.notFound((c) => c.json(apiError('NOT_FOUND', 'Not found'), 404));
   app.onError((error, c) => {
