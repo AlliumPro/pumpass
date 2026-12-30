@@ -1,6 +1,7 @@
 import type {
   Exercise,
   ExerciseUsage,
+  Log,
   Plan,
   Workout,
   WorkoutInput,
@@ -102,7 +103,13 @@ describe('workouts', () => {
   it('needs a session', async () => {
     const app = createApp({ env, db });
 
-    for (const path of ['/api/workouts', `/api/workouts/${first}`, '/api/exercises', '/api/plan']) {
+    for (const path of [
+      '/api/workouts',
+      `/api/workouts/${first}`,
+      '/api/exercises',
+      '/api/plan',
+      '/api/log',
+    ]) {
       expect((await app.request(path)).status).toBe(401);
     }
   });
@@ -244,6 +251,17 @@ describe('plan', () => {
     expect(plan.templates.leg!.exercises[0]!.sets[0]).toMatchObject({ weight: 61, done: false });
     expect(plan.last[bench]).toMatchObject({ date: '2031-01-01' });
     expect(plan.exercises.map((item) => item.name)).not.toContain('Secret');
+    expect(plan.best[bench]!.weight).toBe(61);
+  });
+
+  it('gives the history for statistics, confirmed sets only', async () => {
+    const log = await json<Log>('/api/log');
+
+    expect(log.map((item) => item.id)).toContain(id);
+    expect(log.map((item) => item.id)).not.toContain(foreignWorkout);
+    expect(log.flatMap((item) => item.exercises).flatMap((item) => item.sets)).toSatisfy(
+      (sets: { done: boolean }[]) => sets.every((item) => item.done),
+    );
   });
 });
 
