@@ -7,12 +7,12 @@ import { Card } from './ui/Card.tsx';
 import { Logo } from './ui/Logo.tsx';
 
 const loginMessages: Record<string, string> = {
-  ok: 'Telegram подтвердил вход',
-  cancelled: 'Вход отменён',
-  failed: 'Telegram не подтвердил вход',
-  'bad-state': 'Ответ не совпал с запросом, попробуйте ещё раз',
-  'no-flow': 'Вход начат в другом окне: cookie потерялась по дороге',
-  'not-configured': 'Вход ещё не настроен на сервере',
+  ok: 'Telegram confirmed the sign-in',
+  cancelled: 'Sign-in cancelled',
+  failed: 'Telegram did not confirm the sign-in',
+  'bad-state': 'The response did not match the request, try again',
+  'no-flow': 'Sign-in started in another window: the cookie got lost on the way',
+  'not-configured': 'Sign-in is not set up on the server yet',
 };
 
 export function App() {
@@ -41,15 +41,15 @@ export function App() {
         <h1>
           <Logo />
         </h1>
-        <p className="mt-2 text-muted">Пробная сборка: проверяем деплой и вход</p>
+        <p className="mt-2 text-muted">Trial build: checking deployment and sign-in</p>
       </header>
 
       <Card>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          <dt className="text-muted">Сервер</dt>
-          <dd>{apiOk === null ? 'проверяем…' : apiOk ? 'отвечает' : 'не отвечает'}</dd>
-          <dt className="text-muted">Режим</dt>
-          <dd>{standalone ? 'установленное приложение' : 'вкладка браузера'}</dd>
+          <dt className="text-muted">Server</dt>
+          <dd>{apiOk === null ? 'checking…' : apiOk ? 'responding' : 'not responding'}</dd>
+          <dt className="text-muted">Mode</dt>
+          <dd>{standalone ? 'installed app' : 'browser tab'}</dd>
         </dl>
       </Card>
 
@@ -65,15 +65,15 @@ export function App() {
             <p className="text-muted">ID {check.profile.id}</p>
           </div>
           <Button variant="secondary" onClick={reset}>
-            Сбросить
+            Reset
           </Button>
         </Card>
       ) : check?.configured ? (
         <a href="/api/auth-check/telegram" className={buttonClass()}>
-          Проверить вход через Telegram
+          Test Telegram sign-in
         </a>
       ) : (
-        check && <p>Вход через Telegram ещё не настроен.</p>
+        check && <p>Telegram sign-in is not set up yet.</p>
       )}
     </main>
   );

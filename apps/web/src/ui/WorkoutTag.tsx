@@ -1,9 +1,9 @@
 const kinds = {
-  push: { label: 'Жми', color: 'bg-push text-on-push' },
-  pull: { label: 'Тяни', color: 'bg-pull text-on-pull' },
-  leg: { label: 'Приседай', color: 'bg-leg text-on-leg' },
-  upper: { label: 'Верх', color: 'bg-upper text-on-upper' },
-  lower: { label: 'Низ', color: 'bg-lower text-on-lower' },
+  push: { label: 'Push', color: 'bg-push text-on-push' },
+  pull: { label: 'Pull', color: 'bg-pull text-on-pull' },
+  leg: { label: 'Legs', color: 'bg-leg text-on-leg' },
+  upper: { label: 'Upper', color: 'bg-upper text-on-upper' },
+  lower: { label: 'Lower', color: 'bg-lower text-on-lower' },
 };
 
 export type WorkoutKind = keyof typeof kinds;

@@ -5,7 +5,7 @@ export function RestBar({ progress }: { progress: number }) {
   return (
     <div
       role="progressbar"
-      aria-label="Отдых"
+      aria-label="Rest"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}

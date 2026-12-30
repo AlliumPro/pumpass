@@ -26,7 +26,7 @@ export default function UiGallery() {
 
         <Card>
           <h2 className="font-display text-3xl font-bold uppercase">Wide-grip cable row</h2>
-          <p className="mb-2 text-muted">было: 145×10 · 145×10 · 145×9 lbs</p>
+          <p className="mb-2 text-muted">last: 145×10 · 145×10 · 145×9 lbs</p>
           {done.map((isDone, index) => (
             <SetRow
               key={index}
@@ -40,7 +40,7 @@ export default function UiGallery() {
             />
           ))}
           <Button variant="secondary" className="mt-2 w-full">
-            Добавить подход
+            Add set
           </Button>
         </Card>
       </main>
@@ -48,10 +48,10 @@ export default function UiGallery() {
       <RestBar progress={0.52} />
       <footer className="flex items-center gap-3 px-3 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <p className="flex-1">
-          <span className="block text-sm text-muted">отдых</span>
+          <span className="block text-sm text-muted">rest</span>
           <span className="font-display text-4xl leading-none font-black">1:32</span>
         </p>
-        <Button>Закончить</Button>
+        <Button>Finish</Button>
       </footer>
     </div>
   );

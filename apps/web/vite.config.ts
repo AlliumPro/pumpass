@@ -13,8 +13,8 @@ export default defineConfig({
       manifest: {
         name: 'PumpAss',
         short_name: 'PumpAss',
-        description: 'Дневник тренировок',
-        lang: 'ru',
+        description: 'Workout log',
+        lang: 'en',
         display: 'standalone',
         orientation: 'portrait',
         theme_color: '#14171a',

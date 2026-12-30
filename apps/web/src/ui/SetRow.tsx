@@ -1,7 +1,7 @@
 type Props = {
   number: number;
   weight: number;
-  unit: 'кг' | 'lbs';
+  unit: 'kg' | 'lbs';
   reps: number;
   done: boolean;
   record?: boolean;
@@ -30,7 +30,7 @@ export function SetRow({ number, weight, unit, reps, done, record = false, onTog
       <button
         type="button"
         aria-pressed={done}
-        aria-label={`Подход ${number} выполнен`}
+        aria-label={`Set ${number} done`}
         onClick={onToggle}
         className={`grid h-13 place-items-center rounded-control border-2 ${
           done ? 'border-accent bg-accent text-on-accent' : 'border-ghost text-ghost'

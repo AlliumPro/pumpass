@@ -21,11 +21,11 @@ export function BarbellProgress({ done, total }: { done: number; total: number }
   return (
     <div
       role="progressbar"
-      aria-label="Прогресс тренировки"
+      aria-label="Workout progress"
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={done}
-      aria-valuetext={`Выполнено ${done} из ${total}`}
+      aria-valuetext={`${done} of ${total} done`}
       className="flex h-10 items-center gap-0.5"
     >
       {end}
@@ -33,7 +33,7 @@ export function BarbellProgress({ done, total }: { done: number; total: number }
       {collar}
       <span className="knurl grid h-3.5 flex-1 place-items-center bg-line">
         <span className="bg-bg px-2.5 font-display text-lg leading-none font-bold whitespace-nowrap uppercase">
-          {done} из {total}
+          {done} of {total}
         </span>
       </span>
       {collar}
