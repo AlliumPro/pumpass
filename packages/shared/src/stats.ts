@@ -13,6 +13,7 @@ export const logSchema = z.array(
     id: z.uuid(),
     date: z.iso.date(),
     kind: workoutKindSchema,
+    gym: z.string().nullable(),
     exercises: z.array(z.object({ exerciseId: z.uuid(), sets: z.array(workoutSetSchema) })),
   }),
 );

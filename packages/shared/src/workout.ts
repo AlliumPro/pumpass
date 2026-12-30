@@ -59,13 +59,14 @@ export const workoutInputSchema = z.object({
   kind: workoutKindSchema,
   title: z.string().trim().max(200).nullable(),
   note: z.string().trim().max(2000).nullable(),
+  /** Название зала. По умолчанию пусто: так читаются тренировки, ждавшие отправки. */
+  gym: z.string().trim().max(80).nullable().default(null),
   exercises: z.array(exerciseEntry).max(50),
 });
 export type WorkoutInput = z.infer<typeof workoutInputSchema>;
 
 export const workoutSchema = workoutInputSchema.extend({
   id: z.uuid(),
-  gym: z.string().nullable(),
   /** Почему импорт советует проверить тренировку. */
   reviewReason: z.string().nullable(),
   /** Исходный пост из Telegram. */

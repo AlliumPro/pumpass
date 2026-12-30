@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyWorkout, suggestKind, type History } from './plan.ts';
+import { applyWorkout, emptyHistory, workoutRecords, suggestKind } from './plan.ts';
 import type { WorkoutInput, WorkoutSet } from './workout.ts';
 
 const press = '00000000-0000-4000-8000-000000000001';
@@ -25,6 +25,7 @@ const workout = (
 ) => ({
   date,
   kind,
+  gym: null as string | null,
   exercises: exercises.map(([exerciseId, sets, skipped = false]) => ({
     exerciseId,
     skipped,
@@ -33,7 +34,7 @@ const workout = (
   })),
 });
 
-const empty: History = { templates: {}, last: {}, best: {} };
+const empty = emptyHistory;
 
 describe('applyWorkout', () => {
   it('keeps confirmed sets only and asks to confirm them again', () => {
@@ -101,5 +102,44 @@ describe('suggestKind', () => {
 
   it('picks a kind never done first', () => {
     expect(suggestKind(done('2030-01-03', 'push'))).toBe('pull');
+  });
+});
+
+describe('workoutRecords', () => {
+  const press = '00000000-0000-4000-8000-000000000001';
+  const lifted = (weight: number) => ({
+    weight,
+    unit: 'kg' as const,
+    extraWeight: null,
+    extraUnit: null,
+    reps: 1,
+    durationSec: null,
+    side: null,
+    warmup: false,
+    done: true,
+    note: null,
+  });
+  const finished = (weight: number, gym: string | null) => ({
+    gym,
+    exercises: [
+      { exerciseId: press, skipped: false, note: null, sets: [lifted(weight)] },
+      { exerciseId: press, skipped: false, note: null, sets: [lifted(weight - 5)] },
+    ],
+  });
+  const history = {
+    best: { [press]: { weight: 100, oneRm: 100 } },
+    gymBest: { Home: { [press]: { weight: 80, oneRm: 80 } } },
+  };
+
+  it('gives one entry per exercise for an all-time record', () => {
+    expect(workoutRecords(history, finished(110, 'Home'))).toMatchObject([
+      { exerciseId: press, gym: null },
+    ]);
+  });
+
+  it('falls back to the record of the current gym', () => {
+    expect(workoutRecords(history, finished(90, 'Home'))).toMatchObject([{ gym: 'Home' }]);
+    expect(workoutRecords(history, finished(90, null))).toEqual([]);
+    expect(workoutRecords(history, finished(90, 'New place'))).toEqual([]);
   });
 });

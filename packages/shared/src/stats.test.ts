@@ -23,6 +23,7 @@ const workout = (id: number, date: string, ...sets: WorkoutSet[]) => ({
   id: `00000000-0000-4000-8000-0000000001${String(id).padStart(2, '0')}`,
   date,
   kind: 'push' as const,
+  gym: null,
   exercises: [{ exerciseId: press, sets }],
 });
 
