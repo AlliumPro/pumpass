@@ -3,10 +3,10 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { getWorkouts, type HistoryFilter } from '../api.ts';
 import { activeKey, activeSchema } from '../offline.ts';
 import { dayOfMonth, groupByMonth, weekday } from '../format.ts';
-import { navigate } from '../router.ts';
 import { useStored } from '../storage.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button } from '../ui/Button.tsx';
+import { Chip } from '../ui/Chip.tsx';
 import { buttonClass } from '../ui/button.ts';
 import { kindList, kinds } from '../ui/kinds.ts';
 import { Link } from '../ui/Link.tsx';
@@ -15,31 +15,6 @@ import { Page, Pending } from '../ui/Page.tsx';
 import { PendingList } from './PendingList.tsx';
 
 const SHOWN_EXERCISES = 3;
-
-type ChipProps = { label: string; active: boolean; color?: string; to: string };
-
-/** Выбранный фильтр не должен прятаться за краем ряда; страницу это не прокручивает. */
-function reveal(chip: HTMLElement | null) {
-  const row = chip?.parentElement;
-  if (!chip || !row) return;
-  row.scrollLeft = chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
-}
-
-function Chip({ label, active, color = 'bg-ink text-bg', to }: ChipProps) {
-  return (
-    <button
-      ref={active ? reveal : undefined}
-      type="button"
-      aria-pressed={active}
-      onClick={() => navigate(to, { replace: true })}
-      className={`min-h-12 shrink-0 rounded-control px-4 font-display text-xl font-bold whitespace-nowrap uppercase ${
-        active ? color : 'border-2 border-line'
-      }`}
-    >
-      {label}
-    </button>
-  );
-}
 
 function WorkoutRow({ workout }: { workout: WorkoutSummary }) {
   const { label, color } = kinds[workout.kind];
@@ -163,8 +138,11 @@ export function HistoryScreen({ me, filter, onSignedOut }: Props) {
         </Button>
       )}
 
-      <footer className="sticky bottom-0 -mx-3 mt-auto flex flex-col bg-bg px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <Link href="/new" className={buttonClass()}>
+      <footer className="sticky bottom-0 -mx-3 mt-auto flex gap-2 bg-bg px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <Link href="/stats" className={`${buttonClass('secondary')} min-h-15`}>
+          Stats
+        </Link>
+        <Link href="/new" className={`${buttonClass()} flex-1`}>
           {active ? 'Continue workout' : 'New workout'}
         </Link>
       </footer>

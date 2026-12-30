@@ -1,6 +1,7 @@
 import {
   applyWorkout,
   type History,
+  type Log,
   type Plan,
   type Workout,
   type WorkoutInput,
@@ -252,8 +253,11 @@ function groupBy<T>(rows: T[], key: (row: T) => string): T[][] {
   return [...groups.values()];
 }
 
-/** Образцы и последние результаты по всей истории пользователя, от старых тренировок к новым. */
-export async function getPlan(db: Db, userId: string): Promise<Plan> {
+/**
+ * Вся история пользователя от старых тренировок к новым. Тренировка без упражнений тоже в списке:
+ * она была, и в посещениях учитывается.
+ */
+async function readHistory(db: Db, userId: string) {
   const rows = await db
     .select({
       workoutId: workout.id,
@@ -267,7 +271,7 @@ export async function getPlan(db: Db, userId: string): Promise<Plan> {
     })
     .from(workout)
     .innerJoin(workoutType, eq(workout.typeId, workoutType.id))
-    .innerJoin(workoutExercise, eq(workoutExercise.workoutId, workout.id))
+    .leftJoin(workoutExercise, eq(workoutExercise.workoutId, workout.id))
     .leftJoin(workoutSet, eq(workoutSet.workoutExerciseId, workoutExercise.id))
     .where(eq(workout.userId, userId))
     .orderBy(
@@ -279,20 +283,37 @@ export async function getPlan(db: Db, userId: string): Promise<Plan> {
       asc(workoutSet.position),
     );
 
-  let history: History = { templates: {}, last: {} };
-  for (const list of groupBy(rows, (row) => row.workoutId)) {
-    const exercises = groupBy(list, (row) => row.entryId).map((entry) => ({
-      exerciseId: entry[0]!.exerciseId,
-      skipped: entry[0]!.skipped,
+  return groupBy(rows, (row) => row.workoutId).map((list) => ({
+    id: list[0]!.workoutId,
+    date: list[0]!.date,
+    kind: list[0]!.kind as WorkoutKind,
+    exercises: groupBy(
+      list.filter((row) => row.entryId !== null),
+      (row) => row.entryId!,
+    ).map((entry) => ({
+      exerciseId: entry[0]!.exerciseId!,
+      skipped: entry[0]!.skipped!,
       note: entry[0]!.entryNote,
       sets: entry.flatMap((row) => (row.set ? [toSet(row.set)] : [])),
-    }));
-    history = applyWorkout(history, {
-      date: list[0]!.date,
-      kind: list[0]!.kind as WorkoutKind,
-      exercises,
-    });
-  }
+    })),
+  }));
+}
+
+/** Образцы, последние и лучшие результаты. */
+export async function getPlan(db: Db, userId: string): Promise<Plan> {
+  let history: History = { templates: {}, last: {}, best: {} };
+  for (const item of await readHistory(db, userId)) history = applyWorkout(history, item);
 
   return { exercises: await listExercises(db, userId), ...history };
+}
+
+/** История для статистики: только выполненное. */
+export async function getLog(db: Db, userId: string): Promise<Log> {
+  return (await readHistory(db, userId)).map((item) => ({
+    ...item,
+    exercises: item.exercises.flatMap(({ exerciseId, skipped, sets }) => {
+      const done = skipped ? [] : sets.filter((set) => set.done);
+      return done.length ? [{ exerciseId, sets: done }] : [];
+    }),
+  }));
 }

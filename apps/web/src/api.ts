@@ -2,6 +2,7 @@ import {
   authConfigSchema,
   exerciseSchema,
   exerciseUsageSchema,
+  logSchema,
   meSchema,
   planSchema,
   workoutPageSchema,
@@ -10,6 +11,7 @@ import {
   type Exercise,
   type ExerciseInput,
   type ExerciseUsage,
+  type Log,
   type Me,
   type Plan,
   type Workout,
@@ -87,6 +89,8 @@ export const getWorkout = async (id: string): Promise<Workout> =>
   workoutSchema.parse(await getJson(`/api/workouts/${encodeURIComponent(id)}`));
 
 export const getPlan = async (): Promise<Plan> => planSchema.parse(await getJson('/api/plan'));
+
+export const getLog = async (): Promise<Log> => logSchema.parse(await getJson('/api/log'));
 
 export const getExerciseUsage = async (): Promise<ExerciseUsage[]> =>
   z.array(exerciseUsageSchema).parse(await getJson('/api/exercises'));

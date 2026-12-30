@@ -43,3 +43,17 @@ export function today(now = new Date()): string {
   const pad = (value: number) => String(value).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+
+export const shortDate = (date: string) =>
+  format(date, { day: 'numeric', month: 'short', year: '2-digit' });
+export const monthShort = (month: string) => format(`${month}-01`, { month: 'short' });
+
+/** Килограммы без лишних знаков: 62.5, 215. */
+export const kilos = (value: number) => `${Math.round(value * 10) / 10} kg`;
+
+/** Объём: до тонны в килограммах, дальше в тоннах. */
+export function tonnage(volumeKg: number): string {
+  if (volumeKg < 1000) return `${Math.round(volumeKg)} kg`;
+  const tonnes = volumeKg / 1000;
+  return `${tonnes >= 100 ? Math.round(tonnes) : Math.round(tonnes * 10) / 10} t`;
+}

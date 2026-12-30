@@ -11,6 +11,10 @@ describe('parseRoute', () => {
     expect(parseRoute('/profile')).toEqual({ screen: 'profile' });
     expect(parseRoute('/new')).toEqual({ screen: 'new' });
     expect(parseRoute('/exercises')).toEqual({ screen: 'exercises' });
+    expect(parseRoute('/stats')).toEqual({ screen: 'stats', period: null });
+    expect(parseRoute('/stats?period=all')).toMatchObject({ period: 'all' });
+    expect(parseRoute('/stats?period=oops')).toMatchObject({ period: null });
+    expect(parseRoute('/stats/abc')).toEqual({ screen: 'exercise-stats', id: 'abc' });
   });
 
   it('falls back to the history for anything else', () => {

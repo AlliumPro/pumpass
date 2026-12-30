@@ -13,6 +13,7 @@ export function workoutRoutes(options: SignedInOptions) {
 
   return new Hono<SignedInEnv>()
     .get('/plan', guard, async (c) => c.json(await repository.getPlan(c.var.db, c.var.userId)))
+    .get('/log', guard, async (c) => c.json(await repository.getLog(c.var.db, c.var.userId)))
     .get('/workouts', guard, async (c) => {
       const query = workoutQuerySchema.safeParse(c.req.query());
       if (!query.success) return c.json(apiError('BAD_REQUEST', 'Invalid filter'), 400);

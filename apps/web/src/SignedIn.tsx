@@ -7,9 +7,11 @@ import { savedScroll, useLocation } from './router.ts';
 import { parseRoute } from './routes.ts';
 import { EditScreen } from './screens/EditScreen.tsx';
 import { ExercisesScreen } from './screens/ExercisesScreen.tsx';
+import { ExerciseStatsScreen } from './screens/ExerciseStatsScreen.tsx';
 import { HistoryScreen } from './screens/HistoryScreen.tsx';
 import { NewScreen } from './screens/NewScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
+import { StatsScreen } from './screens/StatsScreen.tsx';
 import { WorkoutScreen } from './screens/WorkoutScreen.tsx';
 
 type Props = {
@@ -80,6 +82,10 @@ export function SignedIn({ me, onSignedOut }: Props) {
       )}
       {route.screen === 'new' && <NewScreen me={me} onSignedOut={onSignedOut} />}
       {route.screen === 'exercises' && <ExercisesScreen />}
+      {route.screen === 'stats' && <StatsScreen userId={me.id} period={route.period} />}
+      {route.screen === 'exercise-stats' && (
+        <ExerciseStatsScreen key={route.id} userId={me.id} id={route.id} />
+      )}
       {route.screen === 'workout' && <WorkoutScreen key={route.id} id={route.id} />}
       {route.screen === 'edit' && <EditScreen key={route.id} id={route.id} userId={me.id} />}
       {route.screen === 'profile' && <ProfileScreen me={me} onSignedOut={onSignedOut} />}
