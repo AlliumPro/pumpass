@@ -12,19 +12,19 @@
   },
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm run dev -w @pumpass/api\" \"npm run dev -w @pumpass/web\"",
-    "build": "npm run build -w @pumpass/web && npm run build -w @pumpass/api",
+    "build": "npm run build -w @pumpass/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "db:migrate": "npm run db:migrate -w @pumpass/api",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.8",
     "concurrently": "^10.1.0",
-    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
