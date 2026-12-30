@@ -158,6 +158,7 @@ describe('workouts', () => {
       date: '2030-01-05',
       kind: 'upper',
       title: 'Heavy',
+      gym: null,
       note: '',
       exercises: [
         {
@@ -252,6 +253,25 @@ describe('plan', () => {
     expect(plan.last[bench]).toMatchObject({ date: '2031-01-01' });
     expect(plan.exercises.map((item) => item.name)).not.toContain('Secret');
     expect(plan.best[bench]!.weight).toBe(61);
+  });
+
+  it('creates a gym by its name and reuses it', async () => {
+    const at = (gym: string, date: string) => ({
+      date,
+      kind: 'push',
+      title: null,
+      note: null,
+      gym,
+      exercises: [{ exerciseId: bench, skipped: false, note: null, sets: [set()] }],
+    });
+    await request(`/api/workouts/${first}`, 'PUT', at('Home gym', '2030-02-01'));
+    await request(`/api/workouts/${first}`, 'PUT', at(' home GYM ', '2030-02-01'));
+
+    expect(await json<Workout>(`/api/workouts/${first}`)).toMatchObject({ gym: 'Home gym' });
+    const plan = await json<Plan>('/api/plan');
+    expect(plan.gyms).toEqual(['Home gym']);
+    expect(plan.lastGym).toEqual({ name: 'Home gym', date: '2030-02-01' });
+    expect(plan.gymBest['Home gym']![bench]!.weight).toBeGreaterThan(0);
   });
 
   it('gives the history for statistics, confirmed sets only', async () => {
