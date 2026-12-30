@@ -1,0 +1,66 @@
+/* Токены «Зала»: графит, бетон и жёлтый, цвета типов взяты у соревновательных блинов. */
+:root {
+  --bg: #e9ecee;
+  --card: #ffffff;
+  --ink: #14171a;
+  --muted: #4d565e;
+  --ghost: #626b73;
+  --line: #cfd5da;
+  --mark: #14171a;
+  --accent: #ffd21f;
+  --on-accent: #14171a;
+  --push: #c8102e;
+  --on-push: #ffffff;
+  --pull: #0057b8;
+  --on-pull: #ffffff;
+  --leg: #00704a;
+  --on-leg: #ffffff;
+  --upper: #ffd21f;
+  --on-upper: #14171a;
+  --lower: #14171a;
+  --on-lower: #ffffff;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171a;
+    --card: #1e2329;
+    --ink: #f2f4f5;
+    --muted: #a7b0b8;
+    --ghost: #929ba3;
+    --line: #353d45;
+    --mark: #ffd21f;
+    --lower: #f2f4f5;
+    --on-lower: #14171a;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-ghost: var(--ghost);
+  --color-line: var(--line);
+  --color-mark: var(--mark);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-push: var(--push);
+  --color-on-push: var(--on-push);
+  --color-pull: var(--pull);
+  --color-on-pull: var(--on-pull);
+  --color-leg: var(--leg);
+  --color-on-leg: var(--on-leg);
+  --color-upper: var(--upper);
+  --color-on-upper: var(--on-upper);
+  --color-lower: var(--lower);
+  --color-on-lower: var(--on-lower);
+
+  --font-sans: 'Sofia Sans Variable', system-ui, sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+
+  --radius-control: 6px;
+  --radius-card: 8px;
+}
