@@ -1,0 +1,17 @@
+{
+  "name": "@pumpass/import",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "parse": "tsx src/cli.ts parse",
+    "load": "tsx --env-file-if-exists=../../.env src/cli.ts load",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@pumpass/shared": "^0.1.0",
+    "@vercel/blob": "^3.0.1",
+    "drizzle-orm": "^0.45.4",
+    "zod": "^4.6.7"
+  }
+}
