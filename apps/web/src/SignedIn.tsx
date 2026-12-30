@@ -6,11 +6,13 @@ import { Celebration } from './Celebration.tsx';
 import { usePlan, useSync } from './plan.ts';
 import { savedScroll, useLocation } from './router.ts';
 import { parseRoute } from './routes.ts';
+import { BodyScreen } from './screens/BodyScreen.tsx';
 import { EditScreen } from './screens/EditScreen.tsx';
 import { ExercisesScreen } from './screens/ExercisesScreen.tsx';
 import { ExerciseStatsScreen } from './screens/ExerciseStatsScreen.tsx';
 import { HistoryScreen } from './screens/HistoryScreen.tsx';
 import { NewScreen } from './screens/NewScreen.tsx';
+import { PhotosScreen } from './screens/PhotosScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
 import { WorkoutScreen } from './screens/WorkoutScreen.tsx';
@@ -19,6 +21,8 @@ type Props = {
   me: Me;
   /** Сессия закончилась или пользователь вышел. */
   onSignedOut: () => void;
+  /** Поменялись имя или фото. */
+  onProfileChanged: () => void;
 };
 
 const clientError = (error: Error) => error instanceof ApiError && error.status < 500;
@@ -46,7 +50,7 @@ function Background({ userId, onSignedOut }: { userId: string; onSignedOut: () =
   return null;
 }
 
-export function SignedIn({ me, onSignedOut }: Props) {
+export function SignedIn({ me, onSignedOut, onProfileChanged }: Props) {
   const location = useLocation();
   const route = parseRoute(location);
   const [client] = useState(
@@ -90,7 +94,11 @@ export function SignedIn({ me, onSignedOut }: Props) {
       )}
       {route.screen === 'workout' && <WorkoutScreen key={route.id} id={route.id} />}
       {route.screen === 'edit' && <EditScreen key={route.id} id={route.id} userId={me.id} />}
-      {route.screen === 'profile' && <ProfileScreen me={me} onSignedOut={onSignedOut} />}
+      {route.screen === 'profile' && (
+        <ProfileScreen me={me} onChanged={onProfileChanged} onSignedOut={onSignedOut} />
+      )}
+      {route.screen === 'body' && <BodyScreen />}
+      {route.screen === 'photos' && <PhotosScreen kind={route.kind} />}
     </QueryClientProvider>
   );
 }

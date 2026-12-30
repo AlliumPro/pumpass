@@ -3,6 +3,8 @@ import {
   exerciseSchema,
   exerciseUsageSchema,
   logSchema,
+  measurementSchema,
+  photoSchema,
   meSchema,
   planSchema,
   workoutPageSchema,
@@ -13,6 +15,10 @@ import {
   type ExerciseUsage,
   type Log,
   type Me,
+  type Measurement,
+  type MeasurementInput,
+  type Photo,
+  type PhotoInput,
   type Plan,
   type Workout,
   type WorkoutInput,
@@ -116,4 +122,52 @@ export const markReviewed = async (id: string) => {
 
 export const deleteWorkout = async (id: string) => {
   await send(`/api/workouts/${encodeURIComponent(id)}`, 'DELETE');
+};
+
+export const updateProfile = async (name: string) => {
+  await send('/api/me', 'PATCH', { name });
+};
+
+export const updateAvatar = async (image: string) => {
+  await send('/api/me/image', 'PUT', { image });
+};
+
+export const getMeasurements = async (): Promise<Measurement[]> =>
+  z.array(measurementSchema).parse(await getJson('/api/measurements'));
+
+export const createMeasurement = async (input: MeasurementInput) => {
+  await send('/api/measurements', 'POST', input);
+};
+
+export const updateMeasurement = async (id: string, input: MeasurementInput) => {
+  await send(`/api/measurements/${encodeURIComponent(id)}`, 'PUT', input);
+};
+
+export const deleteMeasurement = async (id: string) => {
+  await send(`/api/measurements/${encodeURIComponent(id)}`, 'DELETE');
+};
+
+export const photoUrl = (id: string) => `/api/photos/${encodeURIComponent(id)}`;
+
+export const getPhotos = async (): Promise<Photo[]> =>
+  z.array(photoSchema).parse(await getJson('/api/photos'));
+
+/** Файл уходит как есть, а дата и вид — в адресе. */
+export async function uploadPhoto(input: PhotoInput, file: Blob): Promise<Photo> {
+  const path = `/api/photos?${new URLSearchParams(input)}`;
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': file.type },
+    body: file,
+  });
+  if (!response.ok) throw new ApiError(path, response.status);
+  return photoSchema.parse(await response.json());
+}
+
+export const updatePhoto = async (id: string, input: PhotoInput) => {
+  await send(photoUrl(id), 'PATCH', input);
+};
+
+export const deletePhoto = async (id: string) => {
+  await send(photoUrl(id), 'DELETE');
 };

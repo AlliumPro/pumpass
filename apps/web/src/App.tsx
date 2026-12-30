@@ -34,7 +34,9 @@ export function App() {
 
   useEffect(reload, [reload]);
 
-  if (state.status === 'signed-in') return <SignedIn me={state.me} onSignedOut={reload} />;
+  if (state.status === 'signed-in') {
+    return <SignedIn me={state.me} onSignedOut={reload} onProfileChanged={reload} />;
+  }
   if (state.status === 'signed-out') {
     return <SignInScreen config={state.config} onSignedIn={reload} />;
   }
