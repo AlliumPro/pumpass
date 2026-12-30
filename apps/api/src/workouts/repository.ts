@@ -1,5 +1,14 @@
-import type { Exercise, Workout, WorkoutInput, WorkoutKind, WorkoutPage } from '@pumpass/shared';
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
+import {
+  applyWorkout,
+  type History,
+  type Plan,
+  type Workout,
+  type WorkoutInput,
+  type WorkoutKind,
+  type WorkoutPage,
+  type WorkoutSet,
+} from '@pumpass/shared';
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import {
   exercise,
@@ -9,6 +18,7 @@ import {
   workoutSet,
   workoutType,
 } from '../db/schema/index.ts';
+import { listExercises, visibleTo } from '../exercises/repository.ts';
 
 type ListQuery = { kind?: WorkoutKind; review?: boolean; offset: number; limit: number };
 
@@ -84,6 +94,19 @@ export async function listWorkouts(db: Db, userId: string, query: ListQuery): Pr
   return { items, total, next: next < total ? next : null, reviewCount: review!.total };
 }
 
+const toSet = (set: typeof workoutSet.$inferSelect): WorkoutSet => ({
+  weight: set.weight,
+  unit: set.unit,
+  extraWeight: set.extraWeight,
+  extraUnit: set.extraUnit,
+  reps: set.reps,
+  durationSec: set.durationSec,
+  side: set.side,
+  warmup: set.warmup,
+  done: set.done,
+  note: set.note,
+});
+
 export async function getWorkout(db: Db, userId: string, id: string): Promise<Workout | null> {
   const [row] = await db
     .select({
@@ -133,28 +156,18 @@ export async function getWorkout(db: Db, userId: string, id: string): Promise<Wo
     kind: row.kind as WorkoutKind,
     exercises: entries.map(({ id: entryId, ...entry }) => ({
       ...entry,
-      sets: sets
-        .filter((set) => set.workoutExerciseId === entryId)
-        .map((set) => ({
-          weight: set.weight,
-          unit: set.unit,
-          extraWeight: set.extraWeight,
-          extraUnit: set.extraUnit,
-          reps: set.reps,
-          durationSec: set.durationSec,
-          side: set.side,
-          warmup: set.warmup,
-          done: set.done,
-          note: set.note,
-        })),
+      sets: sets.filter((set) => set.workoutExerciseId === entryId).map(toSet),
     })),
   };
 }
 
 export type SaveResult = 'saved' | 'not-found' | 'unknown-exercise';
 
-/** Заменяет содержимое тренировки целиком; повторная отправка даёт тот же результат. */
-export async function updateWorkout(
+/**
+ * Создаёт тренировку или заменяет её содержимое целиком. ID придумывает телефон, поэтому повторная
+ * отправка даёт тот же результат, а не копию.
+ */
+export async function saveWorkout(
   db: Db,
   userId: string,
   id: string,
@@ -166,12 +179,7 @@ export async function updateWorkout(
       ? await tx
           .select({ id: exercise.id })
           .from(exercise)
-          .where(
-            and(
-              inArray(exercise.id, ids),
-              or(isNull(exercise.userId), eq(exercise.userId, userId)),
-            ),
-          )
+          .where(and(inArray(exercise.id, ids), visibleTo(userId)))
       : [];
     if (visible.length !== ids.length) return 'unknown-exercise';
 
@@ -179,6 +187,11 @@ export async function updateWorkout(
       .select({ id: workoutType.id })
       .from(workoutType)
       .where(and(isNull(workoutType.userId), eq(workoutType.slug, input.kind)));
+    // Чужой ID здесь не перезаписывается: ни вставка, ни обновление его не тронут.
+    await tx
+      .insert(workout)
+      .values({ id, userId, date: input.date, typeId: type!.id, status: 'done' })
+      .onConflictDoNothing({ target: workout.id });
     const updated = await tx
       .update(workout)
       .set({
@@ -228,10 +241,58 @@ export async function deleteWorkout(db: Db, userId: string, id: string) {
   return rows.length > 0;
 }
 
-export function listExercises(db: Db, userId: string): Promise<Exercise[]> {
-  return db
-    .select({ id: exercise.id, name: exercise.name, muscle: exercise.muscleGroup })
-    .from(exercise)
-    .where(or(isNull(exercise.userId), eq(exercise.userId, userId)))
-    .orderBy(asc(exercise.name));
+/** Группы идут в порядке появления, строки внутри — в исходном. */
+function groupBy<T>(rows: T[], key: (row: T) => string): T[][] {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) {
+    const group = groups.get(key(row));
+    if (group) group.push(row);
+    else groups.set(key(row), [row]);
+  }
+  return [...groups.values()];
+}
+
+/** Образцы и последние результаты по всей истории пользователя, от старых тренировок к новым. */
+export async function getPlan(db: Db, userId: string): Promise<Plan> {
+  const rows = await db
+    .select({
+      workoutId: workout.id,
+      date: workout.date,
+      kind: workoutType.slug,
+      entryId: workoutExercise.id,
+      exerciseId: workoutExercise.exerciseId,
+      skipped: workoutExercise.skipped,
+      entryNote: workoutExercise.note,
+      set: workoutSet,
+    })
+    .from(workout)
+    .innerJoin(workoutType, eq(workout.typeId, workoutType.id))
+    .innerJoin(workoutExercise, eq(workoutExercise.workoutId, workout.id))
+    .leftJoin(workoutSet, eq(workoutSet.workoutExerciseId, workoutExercise.id))
+    .where(eq(workout.userId, userId))
+    .orderBy(
+      asc(workout.date),
+      asc(workout.sourceMessageId),
+      asc(workout.createdAt),
+      asc(workout.id),
+      asc(workoutExercise.position),
+      asc(workoutSet.position),
+    );
+
+  let history: History = { templates: {}, last: {} };
+  for (const list of groupBy(rows, (row) => row.workoutId)) {
+    const exercises = groupBy(list, (row) => row.entryId).map((entry) => ({
+      exerciseId: entry[0]!.exerciseId,
+      skipped: entry[0]!.skipped,
+      note: entry[0]!.entryNote,
+      sets: entry.flatMap((row) => (row.set ? [toSet(row.set)] : [])),
+    }));
+    history = applyWorkout(history, {
+      date: list[0]!.date,
+      kind: list[0]!.kind as WorkoutKind,
+      exercises,
+    });
+  }
+
+  return { exercises: await listExercises(db, userId), ...history };
 }

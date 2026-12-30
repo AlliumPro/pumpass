@@ -1,4 +1,11 @@
-import type { Exercise, Workout, WorkoutInput, WorkoutPage } from '@pumpass/shared';
+import type {
+  Exercise,
+  ExerciseUsage,
+  Plan,
+  Workout,
+  WorkoutInput,
+  WorkoutPage,
+} from '@pumpass/shared';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app.ts';
@@ -95,7 +102,7 @@ describe('workouts', () => {
   it('needs a session', async () => {
     const app = createApp({ env, db });
 
-    for (const path of ['/api/workouts', `/api/workouts/${first}`, '/api/exercises']) {
+    for (const path of ['/api/workouts', `/api/workouts/${first}`, '/api/exercises', '/api/plan']) {
       expect((await app.request(path)).status).toBe(401);
     }
   });
@@ -205,5 +212,94 @@ describe('workouts', () => {
   it('deletes a workout', async () => {
     expect((await request(`/api/workouts/${second}`, 'DELETE')).status).toBe(204);
     expect((await request(`/api/workouts/${second}`)).status).toBe(404);
+  });
+});
+
+describe('plan', () => {
+  const id = '00000000-0000-4000-8000-0000000000aa';
+  const input = (patch: object = {}) => ({
+    date: '2031-01-01',
+    kind: 'leg',
+    title: null,
+    note: null,
+    exercises: [{ exerciseId: bench, skipped: false, note: null, sets: [set({ weight: 61 })] }],
+    ...patch,
+  });
+
+  it('creates a workout under the ID made by the phone, once', async () => {
+    const before = (await json<WorkoutPage>('/api/workouts')).total;
+
+    expect((await request(`/api/workouts/${id}`, 'PUT', input())).status).toBe(204);
+    expect((await request(`/api/workouts/${id}`, 'PUT', input())).status).toBe(204);
+
+    expect((await json<WorkoutPage>('/api/workouts')).total).toBe(before + 1);
+    const [row] = await db.select().from(schema.workout).where(eq(schema.workout.id, id));
+    expect(row!.status).toBe('done');
+  });
+
+  it('builds templates and last results from own history only', async () => {
+    const plan = await json<Plan>('/api/plan');
+
+    expect(plan.templates.leg).toMatchObject({ date: '2031-01-01' });
+    expect(plan.templates.leg!.exercises[0]!.sets[0]).toMatchObject({ weight: 61, done: false });
+    expect(plan.last[bench]).toMatchObject({ date: '2031-01-01' });
+    expect(plan.exercises.map((item) => item.name)).not.toContain('Secret');
+  });
+});
+
+describe('exercises', () => {
+  const create = async (name: string) =>
+    (await (await request('/api/exercises', 'POST', { name, muscle: 'back' })).json()) as Exercise;
+  const usage = () => json<ExerciseUsage[]>('/api/exercises');
+  const workoutId = '00000000-0000-4000-8000-0000000000bb';
+  const useIn = (exerciseId: string) =>
+    request(`/api/workouts/${workoutId}`, 'PUT', {
+      date: '2031-02-01',
+      kind: 'pull',
+      title: null,
+      note: null,
+      exercises: [{ exerciseId, skipped: false, note: null, sets: [set()] }],
+    });
+
+  it('refuses a name that is already taken', async () => {
+    const answer = await request('/api/exercises', 'POST', {
+      name: ' barbell  bench press ',
+      muscle: 'chest',
+    });
+
+    expect(answer.status).toBe(409);
+  });
+
+  it('renames own exercises only', async () => {
+    const mine = await create('Rowing Thing');
+    expect(mine.own).toBe(true);
+
+    const patch = { name: 'Rowing Machine Row', muscle: 'back' };
+    expect((await request(`/api/exercises/${mine.id}`, 'PATCH', patch)).status).toBe(204);
+    expect((await request(`/api/exercises/${bench}`, 'PATCH', patch)).status).toBe(404);
+    expect((await request(`/api/exercises/${foreignExercise}`, 'PATCH', patch)).status).toBe(404);
+    // Прежнее название остаётся синонимом и занято.
+    const again = await request('/api/exercises', 'POST', { name: 'rowing thing', muscle: 'back' });
+    expect(again.status).toBe(409);
+  });
+
+  it('moves the history when merging and forgets the merged one', async () => {
+    const source = await create('Odd Pull');
+    const target = await create('Good Pull');
+    await useIn(source.id);
+    expect((await usage()).find((item) => item.id === source.id)).toMatchObject({ uses: 1 });
+
+    const merge = (id: string, into: string) =>
+      request(`/api/exercises/${id}/merge`, 'POST', { into });
+    expect((await merge(bench, target.id)).status).toBe(404);
+    expect((await merge(source.id, foreignExercise)).status).toBe(404);
+    expect((await merge(source.id, source.id)).status).toBe(404);
+    expect((await merge(source.id, target.id)).status).toBe(204);
+
+    const after = await usage();
+    expect(after.map((item) => item.id)).not.toContain(source.id);
+    expect(after.find((item) => item.id === target.id)).toMatchObject({ uses: 1 });
+    const saved = await json<Workout>(`/api/workouts/${workoutId}`);
+    expect(saved.exercises[0]!.name).toBe('Good Pull');
   });
 });

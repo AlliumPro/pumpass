@@ -7,6 +7,7 @@ import { telegramKeys } from './auth/telegram.ts';
 import { createDb, type Db } from './db/client.ts';
 import { readAuthConfig } from './env.ts';
 import { apiError } from './errors.ts';
+import { exerciseRoutes } from './exercises/routes.ts';
 import { workoutRoutes } from './workouts/routes.ts';
 
 type AppOptions = {
@@ -51,13 +52,13 @@ export function createApp({ env, db, keys = telegramKeys }: AppOptions) {
     return c.json<Me>({ id, name, image: image ?? null });
   });
 
-  app.route(
-    '/',
-    workoutRoutes({
-      db: database,
-      getUserId: async (headers) => (await auth?.api.getSession({ headers }))?.user.id ?? null,
-    }),
-  );
+  const signedIn = {
+    db: database,
+    getUserId: async (headers: Headers) =>
+      (await auth?.api.getSession({ headers }))?.user.id ?? null,
+  };
+  app.route('/', workoutRoutes(signedIn));
+  app.route('/', exerciseRoutes(signedIn));
 
   app.notFound((c) => c.json(apiError('NOT_FOUND', 'Not found'), 404));
   app.onError((error, c) => {

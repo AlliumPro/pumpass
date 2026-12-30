@@ -1,5 +1,5 @@
 import { exerciseNameKey } from '@pumpass/shared';
-import { and, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm';
 import type { Db } from '../../../apps/api/src/db/client.ts';
 import * as schema from '../../../apps/api/src/db/schema/index.ts';
 import type { Resolved } from './resolve.ts';
@@ -8,6 +8,7 @@ import type { ParsedPhoto } from './types.ts';
 const {
   bodyMeasurement,
   exercise,
+  exerciseAlias,
   gym,
   photo,
   user,
@@ -75,11 +76,18 @@ export async function loadData(
       ]),
     );
 
+    // Переименованные и объединённые в приложении упражнения находятся по прежнему названию.
+    const aliases = await tx
+      .select()
+      .from(exerciseAlias)
+      .where(or(isNull(exerciseAlias.userId), eq(exerciseAlias.userId, userId)));
+    const aliasIds = new Map(aliases.map((row) => [row.aliasKey, row.exerciseId]));
     const custom = new Map(
       data.workouts
         .flatMap((item) => item.exercises)
         .filter((item) => item.custom)
-        .map((item) => [exerciseNameKey(item.exercise), item]),
+        .map((item) => [exerciseNameKey(item.exercise), item] as const)
+        .filter(([nameKey]) => !aliasIds.has(nameKey)),
     );
     if (custom.size) {
       await tx
@@ -96,7 +104,10 @@ export async function loadData(
     }
     const shared = await tx.select().from(exercise).where(isNull(exercise.userId));
     const own = await tx.select().from(exercise).where(eq(exercise.userId, userId));
-    const exerciseIds = new Map([...own, ...shared].map((row) => [row.nameKey, row.id]));
+    const exerciseIds = new Map([
+      ...aliasIds,
+      ...[...own, ...shared].map((row) => [row.nameKey, row.id] as const),
+    ]);
     const exerciseId = (name: string) => {
       const id = exerciseIds.get(exerciseNameKey(name));
       if (!id) throw new Error(`Нет упражнения «${name}»: запустите npm run db:migrate`);

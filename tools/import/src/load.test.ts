@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import * as schema from '../../../apps/api/src/db/schema/index.ts';
 import { seedCatalog } from '../../../apps/api/src/db/seed.ts';
+import { mergeExercise } from '../../../apps/api/src/exercises/repository.ts';
 import { createTestDb } from '../../../apps/api/src/test/db.ts';
 import { loadData } from './load.ts';
 import { parseExport } from './parse.ts';
@@ -123,5 +124,19 @@ describe('loadData', () => {
 
     expect(stats).toEqual({ workouts: 0, exercises: 0, sets: 0, measurements: 0, photos: 0 });
     expect(uploadPhoto).not.toHaveBeenCalled();
+  });
+
+  it('keeps a merged exercise merged', async () => {
+    const [mine] = await db.select().from(schema.exercise).where(eq(schema.exercise.userId, 'u1'));
+    const [bench] = await db
+      .select()
+      .from(schema.exercise)
+      .where(eq(schema.exercise.nameKey, 'barbell bench press'));
+    await mergeExercise(db, 'u1', mine!.id, bench!.id);
+
+    await loadData(db, data, { uploadPhoto });
+
+    const own = await db.select().from(schema.exercise).where(eq(schema.exercise.userId, 'u1'));
+    expect(own).toEqual([]);
   });
 });
