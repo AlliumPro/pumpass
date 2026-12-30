@@ -1,4 +1,4 @@
-import type { Measurement, Me, Photo } from '@pumpass/shared';
+import type { Inbody, Measurement, Me, Photo } from '@pumpass/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app.ts';
 import * as schema from '../db/schema/index.ts';
@@ -28,7 +28,21 @@ const json = async <T>(path: string) => (await (await request(path)).json()) as 
 
 beforeAll(async () => {
   const db = await createTestDb();
-  const app = createApp({ env, db, photos: store });
+  const app = createApp({
+    env,
+    db,
+    photos: store,
+    recognize: async () => ({
+      date: '2030-03-01',
+      weightKg: 82,
+      muscleKg: 38.5,
+      fatKg: 12,
+      fatPercent: 14.6,
+      bmi: null,
+      visceralFat: 6,
+      basalMetabolicRate: 1850,
+    }),
+  });
 
   await db.insert(schema.user).values({ id: 'other', name: 'Other', email: 'other@dev.invalid' });
   const [photo] = await db
@@ -130,5 +144,25 @@ describe('profile', () => {
     expect((await request('/api/me/image', 'PUT', { image })).status).toBe(204);
 
     expect(await json<Me>('/api/me')).toMatchObject({ name: 'Iron', image });
+  });
+});
+
+describe('inbody', () => {
+  it('reads an own photo, but saves only what the user sends', async () => {
+    const { id } = (await (await upload(jpeg)).json()) as Photo;
+
+    expect((await request(`/api/inbody/recognize/${foreignPhoto}`, 'POST')).status).toBe(404);
+    const reading = await request(`/api/inbody/recognize/${id}`, 'POST');
+    expect(await reading.json()).toMatchObject({ muscleKg: 38.5, bmi: null });
+    expect(await json('/api/inbody')).toEqual([]);
+
+    const input = { date: '2030-03-01', photoId: id, weightKg: 82, fatPercent: 14.6 };
+    expect((await request('/api/inbody', 'POST', input)).status).toBe(201);
+    const foreign = { ...input, photoId: foreignPhoto };
+    expect((await request('/api/inbody', 'POST', foreign)).status).toBe(400);
+
+    const [saved] = await json<Inbody[]>('/api/inbody');
+    expect(saved).toMatchObject({ weightKg: 82, fatPercent: 14.6, muscleKg: null, photoId: id });
+    expect((await request(`/api/inbody/${saved!.id}`, 'DELETE')).status).toBe(204);
   });
 });

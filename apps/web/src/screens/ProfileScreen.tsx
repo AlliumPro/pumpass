@@ -20,6 +20,7 @@ type Props = {
 
 const links = [
   ['/body', 'Body measurements'],
+  ['/inbody', 'InBody results'],
   ['/photos', 'Progress photos'],
   ['/exercises', 'My exercises'],
 ] as const;

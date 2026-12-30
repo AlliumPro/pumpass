@@ -21,14 +21,20 @@ export const measureLabels: Record<MeasureField, string> = {
 
 export const measureUnit = (field: MeasureField) => (field === 'weightKg' ? 'kg' : 'cm');
 
-export type Latest = { field: MeasureField; value: number; change: number | null };
+export type Latest<F extends string> = { field: F; value: number; change: number | null };
 
-/** Последнее значение каждого замера и на сколько оно отличается от предыдущего. */
-export function latestMeasures(newestFirst: Measurement[]): Latest[] {
-  return measureFields.flatMap((field) => {
+/** Последнее значение каждого показателя и на сколько оно отличается от предыдущего. */
+export function latestValues<F extends string>(
+  fields: readonly F[],
+  newestFirst: Record<F, number | null>[],
+): Latest<F>[] {
+  return fields.flatMap((field) => {
     const [value, previous] = newestFirst.flatMap((entry) => entry[field] ?? []);
     if (value === undefined) return [];
     const change = previous === undefined ? null : Math.round((value - previous) * 100) / 100;
     return [{ field, value, change }];
   });
 }
+
+export const latestMeasures = (newestFirst: Measurement[]) =>
+  latestValues(measureFields, newestFirst);

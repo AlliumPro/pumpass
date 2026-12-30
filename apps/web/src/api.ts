@@ -1,5 +1,8 @@
 import {
   authConfigSchema,
+  inbodyConfigSchema,
+  inbodyReadingSchema,
+  inbodySchema,
   exerciseSchema,
   exerciseUsageSchema,
   logSchema,
@@ -13,6 +16,9 @@ import {
   type Exercise,
   type ExerciseInput,
   type ExerciseUsage,
+  type Inbody,
+  type InbodyInput,
+  type InbodyReading,
   type Log,
   type Me,
   type Measurement,
@@ -170,4 +176,25 @@ export const updatePhoto = async (id: string, input: PhotoInput) => {
 
 export const deletePhoto = async (id: string) => {
   await send(photoUrl(id), 'DELETE');
+};
+
+export const getInbody = async (): Promise<Inbody[]> =>
+  z.array(inbodySchema).parse(await getJson('/api/inbody'));
+
+export const getInbodyConfig = async () =>
+  inbodyConfigSchema.parse(await getJson('/api/inbody/config'));
+
+export const readInbodyPhoto = async (photoId: string): Promise<InbodyReading> =>
+  inbodyReadingSchema.parse(await postJson(`/api/inbody/recognize/${encodeURIComponent(photoId)}`));
+
+export const createInbody = async (input: InbodyInput) => {
+  await send('/api/inbody', 'POST', input);
+};
+
+export const updateInbody = async (id: string, input: InbodyInput) => {
+  await send(`/api/inbody/${encodeURIComponent(id)}`, 'PUT', input);
+};
+
+export const deleteInbody = async (id: string) => {
+  await send(`/api/inbody/${encodeURIComponent(id)}`, 'DELETE');
 };
