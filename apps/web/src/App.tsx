@@ -1,8 +1,8 @@
 import type { AuthConfig, Me } from '@pumpass/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { getAuthConfig, getMe } from './api.ts';
-import { HomeScreen } from './screens/HomeScreen.tsx';
 import { SignInScreen } from './screens/SignInScreen.tsx';
+import { SignedIn } from './SignedIn.tsx';
 import { Button } from './ui/Button.tsx';
 import { Logo } from './ui/Logo.tsx';
 
@@ -29,7 +29,7 @@ export function App() {
 
   useEffect(reload, [reload]);
 
-  if (state.status === 'signed-in') return <HomeScreen me={state.me} onSignedOut={reload} />;
+  if (state.status === 'signed-in') return <SignedIn me={state.me} onSignedOut={reload} />;
   if (state.status === 'signed-out') {
     return <SignInScreen config={state.config} onSignedIn={reload} />;
   }

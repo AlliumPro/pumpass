@@ -6,6 +6,8 @@ import { createAuth } from './auth/auth.ts';
 import { telegramKeys } from './auth/telegram.ts';
 import { createDb, type Db } from './db/client.ts';
 import { readAuthConfig } from './env.ts';
+import { apiError } from './errors.ts';
+import { workoutRoutes } from './workouts/routes.ts';
 
 type AppOptions = {
   env: Record<string, string | undefined>;
@@ -13,8 +15,6 @@ type AppOptions = {
   db?: Db;
   keys?: JWTVerifyGetKey;
 };
-
-const apiError = (code: string, message: string) => ({ error: { code, message } });
 
 export function createApp({ env, db, keys = telegramKeys }: AppOptions) {
   const app = new Hono().basePath('/api');
@@ -50,6 +50,14 @@ export function createApp({ env, db, keys = telegramKeys }: AppOptions) {
     const { id, name, image } = session.user;
     return c.json<Me>({ id, name, image: image ?? null });
   });
+
+  app.route(
+    '/',
+    workoutRoutes({
+      db: database,
+      getUserId: async (headers) => (await auth?.api.getSession({ headers }))?.user.id ?? null,
+    }),
+  );
 
   app.notFound((c) => c.json(apiError('NOT_FOUND', 'Not found'), 404));
   app.onError((error, c) => {
