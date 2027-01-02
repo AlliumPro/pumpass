@@ -6,10 +6,11 @@ type Props = {
   onChange: (set: DraftSet) => void;
 };
 
-const field = 'h-13 w-full min-w-0 rounded-control border-2 border-line bg-bg px-2 text-center';
+const box =
+  'h-13 w-full min-w-0 rounded-control border border-line bg-raised px-2 text-center focus:border-sun';
 
 export function SetEditor({ number, set, onChange }: Props) {
-  const digits = `${field} font-display text-3xl font-black ${set.done ? 'text-ink' : 'text-ghost'}`;
+  const digits = `${box} font-display text-3xl font-black ${set.done ? 'text-ink' : 'text-ghost'}`;
   const name = `Set ${number}`;
 
   return (
@@ -28,7 +29,7 @@ export function SetEditor({ number, set, onChange }: Props) {
           type="button"
           aria-label={`${name} unit: ${set.unit}`}
           onClick={() => onChange({ ...set, unit: set.unit === 'kg' ? 'lbs' : 'kg' })}
-          className="h-13 rounded-control border-2 border-line font-bold"
+          className="h-13 rounded-control border border-line font-bold text-muted"
         >
           {set.unit}
         </button>
@@ -64,7 +65,7 @@ export function SetEditor({ number, set, onChange }: Props) {
           aria-label={`${name} done`}
           onClick={() => onChange({ ...set, done: !set.done })}
           className={`grid h-13 place-items-center rounded-control border-2 ${
-            set.done ? 'border-accent bg-accent text-on-accent' : 'border-ghost text-ghost'
+            set.done ? 'grad-accent border-transparent text-on-accent' : 'border-ghost text-ghost'
           }`}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6.5" fill="none">

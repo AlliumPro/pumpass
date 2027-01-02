@@ -10,7 +10,7 @@ export function GymField({ value, gyms, onChange }: Props) {
         placeholder="Gym (optional)"
         aria-label="Gym"
         maxLength={80}
-        className="h-13 w-full rounded-control border-2 border-line bg-card px-3 text-lg"
+        className="field"
       />
       {gyms.length > 0 && (
         <div role="group" aria-label="Known gyms" className="flex flex-wrap gap-1.5">
@@ -20,8 +20,8 @@ export function GymField({ value, gyms, onChange }: Props) {
               type="button"
               aria-pressed={gym === value}
               onClick={() => onChange(gym === value ? '' : gym)}
-              className={`min-h-12 rounded-control px-3 font-bold ${
-                gym === value ? 'bg-ink text-bg' : 'border-2 border-line'
+              className={`min-h-12 rounded-full px-4 font-bold ${
+                gym === value ? 'grad-accent text-on-accent' : 'surface'
               }`}
             >
               {gym}

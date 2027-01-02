@@ -30,7 +30,6 @@ import { LineChart } from '../ui/LineChart.tsx';
 import { BackButton, Page, Pending } from '../ui/Page.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 
-const field = 'h-12 w-full min-w-0 rounded-control border-2 border-line bg-card px-3 text-lg';
 const heading = 'font-display text-2xl font-black uppercase';
 
 const startDraft = (entry: Inbody | null): InbodyDraft => ({
@@ -139,7 +138,7 @@ function SheetPhoto({ draft, isNew, onChange }: PhotoProps) {
                   date: isNew ? photo.takenOn : current.date,
                 }))
               }
-              className="h-24 w-18 shrink-0 overflow-hidden rounded-control bg-card"
+              className="h-24 w-18 shrink-0 overflow-hidden rounded-control bg-raised"
             >
               <img
                 src={photoUrl(photo.id)}
@@ -189,7 +188,7 @@ function InbodyForm({ entry, onClose }: FormProps) {
           aria-label="Date"
           value={draft.date}
           onChange={(event) => setDraft({ ...draft, date: event.target.value })}
-          className={field}
+          className="field"
         />
         <div className="grid grid-cols-2 gap-2">
           {inbodyFields.map((name) => (
@@ -202,7 +201,7 @@ function InbodyForm({ entry, onClose }: FormProps) {
                 onChange={(event) =>
                   setDraft({ ...draft, values: { ...draft.values, [name]: event.target.value } })
                 }
-                className={field}
+                className="field"
               />
             </label>
           ))}
@@ -214,7 +213,7 @@ function InbodyForm({ entry, onClose }: FormProps) {
           onChange={(event) => setDraft({ ...draft, note: event.target.value })}
           maxLength={500}
           rows={2}
-          className={`${field} h-auto py-2`}
+          className="field py-2"
         />
         {(invalid || save.isError || remove.isError) && (
           <p role="alert" className="font-bold">
@@ -268,7 +267,7 @@ function Trend({ list }: { list: Inbody[] }) {
             aria-pressed={shown === name}
             onClick={() => setPicked(name)}
             className={`min-h-12 rounded-control px-3 font-bold ${
-              shown === name ? 'bg-ink text-bg' : 'border-2 border-line'
+              shown === name ? 'grad-accent text-on-accent' : 'surface'
             }`}
           >
             {inbodyLabels[name]}

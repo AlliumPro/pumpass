@@ -1,4 +1,5 @@
-import type { Inbody, Measurement, Me, Photo } from '@pumpass/shared';
+import type { Inbody, Measurement, Me, Photo, Profile } from '@pumpass/shared';
+import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app.ts';
 import * as schema from '../db/schema/index.ts';
@@ -22,6 +23,7 @@ const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 let request: (path: string, method?: string, body?: unknown) => Promise<Response>;
 let upload: (body: Uint8Array<ArrayBuffer>) => Promise<Response>;
 let foreignPhoto: string;
+let renameInTelegram: (name: string) => Promise<unknown>;
 let foreignMeasurement: string;
 
 const json = async <T>(path: string) => (await (await request(path)).json()) as T;
@@ -43,6 +45,10 @@ beforeAll(async () => {
       basalMetabolicRate: 1850,
     }),
   });
+
+  // Так поступает вход через Telegram, пока имя не правили вручную.
+  renameInTelegram = (name) =>
+    db.update(schema.user).set({ name }).where(eq(schema.user.email, 'dev@dev.invalid'));
 
   await db.insert(schema.user).values({ id: 'other', name: 'Other', email: 'other@dev.invalid' });
   const [photo] = await db
@@ -134,16 +140,43 @@ describe('photos', () => {
 });
 
 describe('profile', () => {
-  it('changes the name and the picture', async () => {
+  it('follows Telegram while the name is untouched', async () => {
+    const untouched = await json<Profile>('/api/profile');
+    expect((await request('/api/profile', 'PUT', untouched)).status).toBe(204);
+    await renameInTelegram('Fresh Name');
+    expect(await json<Profile>('/api/profile')).toMatchObject({
+      firstName: 'Fresh',
+      lastName: 'Name',
+    });
+    await renameInTelegram('Dev Lifter');
+  });
+
+  it('splits the Telegram name until the user saves their own', async () => {
+    const initial = await json<Profile>('/api/profile');
+    expect(initial).toMatchObject({ firstName: 'Dev', lastName: 'Lifter', weeklyGoal: 3 });
+
+    const profile = { ...initial, firstName: 'Iron', lastName: '', heightCm: 180, goal: 'muscle' };
+    expect((await request('/api/profile', 'PUT', profile)).status).toBe(204);
+    expect(await json<Profile>('/api/profile')).toEqual(profile);
+    expect(await json<Me>('/api/me')).toMatchObject({ name: 'Iron' });
+  });
+
+  it('rejects an empty name and impossible numbers', async () => {
+    const saved = await json<Profile>('/api/profile');
+    const put = (patch: object) => request('/api/profile', 'PUT', { ...saved, ...patch });
+
+    expect((await put({ firstName: '  ' })).status).toBe(400);
+    expect((await put({ heightCm: 12 })).status).toBe(400);
+    expect((await put({ weeklyGoal: 8 })).status).toBe(400);
+  });
+
+  it('changes the picture', async () => {
     const image = 'data:image/jpeg;base64,/9j/4AAQ';
-    expect((await request('/api/me', 'PATCH', { name: '  ' })).status).toBe(400);
-    expect((await request('/api/me', 'PATCH', { name: 'Iron' })).status).toBe(204);
     expect((await request('/api/me/image', 'PUT', { image: 'https://x.test/a.png' })).status).toBe(
       400,
     );
     expect((await request('/api/me/image', 'PUT', { image })).status).toBe(204);
-
-    expect(await json<Me>('/api/me')).toMatchObject({ name: 'Iron', image });
+    expect(await json<Me>('/api/me')).toMatchObject({ image });
   });
 });
 

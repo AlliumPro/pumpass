@@ -46,7 +46,7 @@ function Viewer({ photo, onClose }: { photo: Photo; onClose: () => void }) {
           value={takenOn}
           onChange={(event) => setTakenOn(event.target.value)}
           aria-label="Date"
-          className="h-12 w-full rounded-control border-2 border-line bg-card px-3 text-lg"
+          className="field"
         />
         <div role="group" aria-label="Kind" className="grid grid-cols-3 gap-1.5">
           {kinds.map((item) => (
@@ -56,7 +56,7 @@ function Viewer({ photo, onClose }: { photo: Photo; onClose: () => void }) {
               aria-pressed={kind === item}
               onClick={() => setKind(item)}
               className={`min-h-12 rounded-control font-bold ${
-                kind === item ? 'bg-ink text-bg' : 'border-2 border-line'
+                kind === item ? 'grad-accent text-on-accent' : 'surface'
               }`}
             >
               {photoKinds[item]}
@@ -103,7 +103,7 @@ function Grid({ photos, onPick }: { photos: Photo[]; onPick: (photo: Photo) => v
               type="button"
               onClick={() => onPick(photo)}
               aria-label={`Photo of ${longDate(photo.takenOn)}`}
-              className="aspect-[3/4] overflow-hidden rounded-control bg-card"
+              className="surface aspect-[3/4] overflow-hidden rounded-2xl"
             >
               <img
                 src={photoUrl(photo.id)}

@@ -11,7 +11,7 @@ export function BarbellProgress({ done, total }: { done: number; total: number }
       <span
         key={index}
         className={`w-2.5 shrink-0 rounded-[3px] border-2 ${height} ${
-          index < filled ? 'border-mark bg-mark' : 'border-line'
+          index < filled ? 'grad-accent border-transparent' : 'border-line'
         }`}
       />
     ));

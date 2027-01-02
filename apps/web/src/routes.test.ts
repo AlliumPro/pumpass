@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRoute } from './routes.ts';
+import { parseRoute, tabOf } from './routes.ts';
 
 describe('parseRoute', () => {
   it('reads the screen and the filter from the address', () => {
@@ -25,5 +25,17 @@ describe('parseRoute', () => {
       screen: 'history',
       filter: { kind: null },
     });
+  });
+});
+
+describe('tabOf', () => {
+  it('keeps the section highlighted on its inner screens', () => {
+    const tab = (path: string) => tabOf(parseRoute(path));
+    expect(tab('/')).toBe('home');
+    expect(tab('/workouts/1')).toBe('home');
+    expect(tab('/stats/1')).toBe('stats');
+    expect(tab('/photos')).toBe('profile');
+    expect(tab('/new')).toBeNull();
+    expect(tab('/workouts/1/edit')).toBeNull();
   });
 });

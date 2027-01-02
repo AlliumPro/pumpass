@@ -6,7 +6,7 @@ export function WorkoutTag({ kind }: { kind: WorkoutKind }) {
 
   return (
     <span
-      className={`rounded-[3px] px-2 py-0.5 text-[13px] font-bold tracking-wider uppercase ${color}`}
+      className={`rounded-full px-2.5 py-0.5 text-[13px] font-bold tracking-wider uppercase ${color}`}
     >
       {label}
     </span>

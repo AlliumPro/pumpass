@@ -12,8 +12,7 @@ import { BackButton, Page, Pending } from '../ui/Page.tsx';
 import { ExerciseList } from './ExerciseList.tsx';
 import { GymField } from './GymField.tsx';
 
-const field = 'w-full rounded-control border-2 border-line bg-card px-3 text-lg';
-const action = 'min-h-12 flex-1 rounded-control border-2 border-line font-bold disabled:opacity-40';
+const action = 'surface min-h-12 flex-1 rounded-control font-bold disabled:opacity-40';
 
 function Editor({ workout, plan }: { workout: Workout; plan: Plan }) {
   const client = useQueryClient();
@@ -64,7 +63,7 @@ function Editor({ workout, plan }: { workout: Workout; plan: Plan }) {
         value={draft.date}
         onChange={(event) => update({ date: event.target.value })}
         aria-label="Date"
-        className={`${field} h-13`}
+        className="field"
       />
       <div role="group" aria-label="Workout type" className="grid grid-cols-5 gap-1.5">
         {kindList.map((kind) => (
@@ -74,7 +73,7 @@ function Editor({ workout, plan }: { workout: Workout; plan: Plan }) {
             aria-pressed={draft.kind === kind}
             onClick={() => update({ kind })}
             className={`min-h-12 rounded-control font-display text-xl font-bold uppercase ${
-              draft.kind === kind ? kinds[kind].color : 'border-2 border-line'
+              draft.kind === kind ? kinds[kind].color : 'surface'
             }`}
           >
             {kinds[kind].label}
@@ -86,7 +85,7 @@ function Editor({ workout, plan }: { workout: Workout; plan: Plan }) {
         onChange={(event) => update({ title: event.target.value })}
         placeholder="Title"
         aria-label="Title"
-        className={`${field} h-13`}
+        className="field"
       />
       <textarea
         value={draft.note}
@@ -94,7 +93,7 @@ function Editor({ workout, plan }: { workout: Workout; plan: Plan }) {
         placeholder="Workout note"
         aria-label="Workout note"
         rows={2}
-        className={`${field} py-2`}
+        className="field py-2"
       />
 
       <GymField value={draft.gym} gyms={plan.gyms} onChange={(gym) => update({ gym })} />
@@ -116,7 +115,7 @@ function Editor({ workout, plan }: { workout: Workout; plan: Plan }) {
               type="button"
               disabled={remove.isPending}
               onClick={() => remove.mutate()}
-              className={`${action} border-push bg-push text-on-push`}
+              className={`${action} grad-push border-transparent text-on-push`}
             >
               Delete
             </button>
@@ -132,7 +131,7 @@ function Editor({ workout, plan }: { workout: Workout; plan: Plan }) {
         </button>
       )}
 
-      <footer className="sticky bottom-0 -mx-3 mt-auto flex flex-col gap-2 bg-bg px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <footer className="sticky bottom-0 z-10 -mx-3 mt-auto flex flex-col gap-2 bg-linear-to-t from-bg from-75% to-transparent px-3 pt-6 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {failure && (
           <p role="alert" className="font-bold">
             {failure}

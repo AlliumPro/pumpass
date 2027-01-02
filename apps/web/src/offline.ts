@@ -26,6 +26,7 @@ export const meKey = 'pumpass:me';
 export const activeKey = (userId: string) => `pumpass:active:${userId}`;
 export const outboxKey = (userId: string) => `pumpass:outbox:${userId}`;
 export const planKey = (userId: string) => `pumpass:plan:${userId}`;
+export const profileKey = (userId: string) => `pumpass:profile:${userId}`;
 
 export const readOutbox = (userId: string): Pending[] =>
   readStored(outboxKey(userId), outboxSchema) ?? [];

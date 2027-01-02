@@ -43,7 +43,7 @@ export function ReorderDialog({ exercises, onChange, onClose }: Props) {
           <li
             key={entry.key}
             style={{ transform: `translateY(${shift(index)}px)` }}
-            className={`flex h-14 items-center gap-2 rounded-card bg-card pl-3 ${
+            className={`surface flex h-14 items-center gap-2 rounded-control pl-3 ${
               drag?.from === index ? 'relative z-10 ring-2 ring-accent' : ''
             }`}
           >

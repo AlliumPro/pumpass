@@ -21,7 +21,7 @@ export function UpdatePrompt() {
   return (
     <div
       role="status"
-      className="fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 mx-auto flex max-w-md items-center gap-2 rounded-card border-2 border-accent bg-card p-2 pl-3"
+      className="fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 mx-auto flex max-w-md items-center gap-2 rounded-card border-2 border-sun bg-card p-2 pl-3 shadow-float"
     >
       <p className="flex-1 font-bold">New version is ready</p>
       <button

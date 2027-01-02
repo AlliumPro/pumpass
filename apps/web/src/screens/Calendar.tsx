@@ -13,7 +13,7 @@ export function Calendar({ year, log }: { year: string; log: Log }) {
   const now = today();
 
   return (
-    <figure className="flex flex-col gap-3 rounded-card bg-card p-3">
+    <figure className="surface flex flex-col gap-3 rounded-card p-4">
       <figcaption className="flex items-baseline justify-between gap-3">
         <span className="font-display text-2xl font-black uppercase">Calendar</span>
         <span className="text-sm font-bold">

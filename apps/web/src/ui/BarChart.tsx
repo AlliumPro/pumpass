@@ -18,7 +18,7 @@ export function BarChart({ title, bars, format }: Props) {
   const every = Math.ceil(bars.length / 12);
 
   return (
-    <figure className="flex flex-col gap-2 rounded-card bg-card p-3">
+    <figure className="surface flex flex-col gap-2 rounded-card p-4">
       <figcaption className="flex items-baseline justify-between gap-3">
         <span className="font-display text-2xl font-black uppercase">{title}</span>
         {shown && (
@@ -40,7 +40,7 @@ export function BarChart({ title, bars, format }: Props) {
             className="flex min-w-0 flex-1 items-end"
           >
             <span
-              className={`w-full rounded-t-[4px] bg-mark ${bar.key === shown?.key ? '' : 'opacity-55'}`}
+              className={`w-full rounded-t-[6px] bg-linear-to-t from-chart-from to-chart-to ${bar.key === shown?.key ? '' : 'opacity-70 saturate-75'}`}
               style={{ height: `${(bar.value / max) * 100}%` }}
             />
           </button>

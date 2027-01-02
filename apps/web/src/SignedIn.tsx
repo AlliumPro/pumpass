@@ -1,11 +1,12 @@
 import type { Me } from '@pumpass/shared';
 import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import { ApiError } from './api.ts';
 import { Celebration } from './Celebration.tsx';
+import { activeKey, activeSchema } from './offline.ts';
 import { usePlan, useSync } from './plan.ts';
 import { savedScroll, useLocation } from './router.ts';
-import { parseRoute } from './routes.ts';
+import { parseRoute, tabOf } from './routes.ts';
 import { BodyScreen } from './screens/BodyScreen.tsx';
 import { EditScreen } from './screens/EditScreen.tsx';
 import { ExercisesScreen } from './screens/ExercisesScreen.tsx';
@@ -17,6 +18,8 @@ import { PhotosScreen } from './screens/PhotosScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
 import { WorkoutScreen } from './screens/WorkoutScreen.tsx';
+import { useStored } from './storage.ts';
+import { TabBar } from './ui/TabBar.tsx';
 
 type Props = {
   me: Me;
@@ -54,6 +57,8 @@ function Background({ userId, onSignedOut }: { userId: string; onSignedOut: () =
 export function SignedIn({ me, onSignedOut, onProfileChanged }: Props) {
   const location = useLocation();
   const route = parseRoute(location);
+  const tab = tabOf(route);
+  const training = useStored(activeKey(me.id), activeSchema) !== null;
   const [client] = useState(
     () =>
       new QueryClient({
@@ -84,23 +89,26 @@ export function SignedIn({ me, onSignedOut, onProfileChanged }: Props) {
     <QueryClientProvider client={client}>
       <Background userId={me.id} onSignedOut={onSignedOut} />
       <Celebration />
-      {route.screen === 'history' && (
-        <HistoryScreen me={me} filter={route.filter} onSignedOut={onSignedOut} />
-      )}
-      {route.screen === 'new' && <NewScreen me={me} onSignedOut={onSignedOut} />}
-      {route.screen === 'exercises' && <ExercisesScreen />}
-      {route.screen === 'stats' && <StatsScreen userId={me.id} period={route.period} />}
-      {route.screen === 'exercise-stats' && (
-        <ExerciseStatsScreen key={route.id} userId={me.id} id={route.id} />
-      )}
-      {route.screen === 'workout' && <WorkoutScreen key={route.id} id={route.id} />}
-      {route.screen === 'edit' && <EditScreen key={route.id} id={route.id} userId={me.id} />}
-      {route.screen === 'profile' && (
-        <ProfileScreen me={me} onChanged={onProfileChanged} onSignedOut={onSignedOut} />
-      )}
-      {route.screen === 'body' && <BodyScreen />}
-      {route.screen === 'inbody' && <InbodyScreen />}
-      {route.screen === 'photos' && <PhotosScreen kind={route.kind} />}
+      <div style={{ '--tabbar': tab ? '6rem' : '0px' } as CSSProperties}>
+        {route.screen === 'history' && (
+          <HistoryScreen me={me} filter={route.filter} onSignedOut={onSignedOut} />
+        )}
+        {route.screen === 'new' && <NewScreen me={me} onSignedOut={onSignedOut} />}
+        {route.screen === 'exercises' && <ExercisesScreen />}
+        {route.screen === 'stats' && <StatsScreen userId={me.id} period={route.period} />}
+        {route.screen === 'exercise-stats' && (
+          <ExerciseStatsScreen key={route.id} userId={me.id} id={route.id} />
+        )}
+        {route.screen === 'workout' && <WorkoutScreen key={route.id} id={route.id} />}
+        {route.screen === 'edit' && <EditScreen key={route.id} id={route.id} userId={me.id} />}
+        {route.screen === 'profile' && (
+          <ProfileScreen me={me} onChanged={onProfileChanged} onSignedOut={onSignedOut} />
+        )}
+        {route.screen === 'body' && <BodyScreen />}
+        {route.screen === 'inbody' && <InbodyScreen />}
+        {route.screen === 'photos' && <PhotosScreen kind={route.kind} />}
+      </div>
+      {tab && <TabBar active={tab} training={training} />}
     </QueryClientProvider>
   );
 }

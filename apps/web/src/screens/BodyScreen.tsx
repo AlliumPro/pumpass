@@ -20,7 +20,6 @@ import { LineChart } from '../ui/LineChart.tsx';
 import { BackButton, Page, Pending } from '../ui/Page.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 
-const field = 'h-12 w-full min-w-0 rounded-control border-2 border-line bg-card px-3 text-lg';
 const heading = 'font-display text-2xl font-black uppercase';
 
 /** Пустая строка — замера нет, запятая вместо точки тоже годится. */
@@ -74,7 +73,7 @@ function MeasurementForm({ entry, onClose }: FormProps) {
           name="date"
           aria-label="Date"
           defaultValue={entry?.date ?? today()}
-          className={field}
+          className="field"
         />
         <p className="text-muted">Weight in kg, everything else in cm. Fill in what you have.</p>
         <div className="grid grid-cols-2 gap-2">
@@ -85,7 +84,7 @@ function MeasurementForm({ entry, onClose }: FormProps) {
                 name={name}
                 inputMode="decimal"
                 defaultValue={entry?.[name] ?? ''}
-                className={field}
+                className="field"
               />
             </label>
           ))}
@@ -97,7 +96,7 @@ function MeasurementForm({ entry, onClose }: FormProps) {
           defaultValue={entry?.note ?? ''}
           maxLength={500}
           rows={2}
-          className={`${field} h-auto py-2`}
+          className="field py-2"
         />
         {(invalid || save.isError || remove.isError) && (
           <p role="alert" className="font-bold">

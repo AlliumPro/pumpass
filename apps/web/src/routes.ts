@@ -9,6 +9,25 @@ export type Route =
   | { screen: 'stats'; period: string | null }
   | { screen: 'exercise-stats'; id: string };
 
+export type Tab = 'home' | 'stats' | 'profile';
+
+/** Какая вкладка подсвечена. На экранах ввода навигации нет: там она только мешает. */
+export function tabOf(route: Route): Tab | null {
+  switch (route.screen) {
+    case 'new':
+    case 'edit':
+      return null;
+    case 'history':
+    case 'workout':
+      return 'home';
+    case 'stats':
+    case 'exercise-stats':
+      return 'stats';
+    default:
+      return 'profile';
+  }
+}
+
 export function parseRoute(location: string): Route {
   const { pathname, searchParams } = new URL(location, 'http://app');
   const [, id, edit] = /^\/workouts\/([^/]+)(\/edit)?\/?$/.exec(pathname) ?? [];

@@ -17,7 +17,7 @@ import { Card } from '../ui/Card.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { kindList, kinds } from '../ui/kinds.ts';
 import { Link } from '../ui/Link.tsx';
-import { BackButton, Page, Pending } from '../ui/Page.tsx';
+import { Page, PageTitle, Pending } from '../ui/Page.tsx';
 import { Calendar } from './Calendar.tsx';
 
 const SHOWN = 8;
@@ -28,9 +28,9 @@ type Names = (exerciseId: string) => string;
 
 function Tile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-card bg-card p-3">
+    <div className="surface rounded-card p-3">
       <p className="text-sm font-bold text-muted">{label}</p>
-      <p className="font-display text-3xl leading-tight font-black">{value}</p>
+      <p className="text-grad font-display text-3xl leading-tight font-black">{value}</p>
     </div>
   );
 }
@@ -46,7 +46,7 @@ function ByKind({ byKind }: { byKind: ReturnType<typeof summarize>['byKind'] }) 
             <span className="font-bold">{kinds[kind].label}</span>
             <span aria-hidden="true" className="h-4">
               <span
-                className={`block h-full rounded-r-[4px] ${kinds[kind].color}`}
+                className={`block h-full rounded-full ${kinds[kind].color}`}
                 style={{ width: `${(byKind[kind] / max) * 100}%` }}
               />
             </span>
@@ -125,7 +125,7 @@ function Exercises({ log, name }: { log: Log; name: Names }) {
         onChange={(event) => setSearch(event.target.value)}
         placeholder="Find an exercise"
         aria-label="Find an exercise"
-        className="h-12 w-full rounded-control border-2 border-line bg-bg px-3"
+        className="field min-h-12 text-base"
       />
       <ul>
         {(all || wanted ? list : list.slice(0, SHOWN)).map(([id, item]) => (
@@ -152,7 +152,15 @@ function Exercises({ log, name }: { log: Log; name: Names }) {
   );
 }
 
-function Stats({ log, period, name }: { log: Log; period: string; name: Names }) {
+type StatsProps = {
+  log: Log;
+  period: string;
+  name: Names;
+  /** Последний год, в котором есть тренировки: туда ведёт пустой экран. */
+  latestYear: string | undefined;
+};
+
+function Stats({ log, period, name, latestYear }: StatsProps) {
   const events = useMemo(() => recordEvents(log), [log]);
   const inPeriod = (date: string) => period === 'all' || date.startsWith(period);
   const scoped = log.filter((workout) => inPeriod(workout.date));
@@ -179,9 +187,14 @@ function Stats({ log, period, name }: { log: Log; period: string; name: Names })
 
   if (!summary.workouts) {
     return (
-      <p className="py-6 text-center text-muted">
-        No workouts {period === 'all' ? 'yet' : `in ${period}`}. Pick another period above.
-      </p>
+      <div className="surface flex flex-col items-center gap-3 rounded-card p-6 text-center">
+        <p className="text-muted">No workouts {period === 'all' ? 'yet' : `in ${period}`}.</p>
+        {latestYear && latestYear !== period && (
+          <Link href={`/stats?period=${latestYear}`} replace className={buttonClass()}>
+            Show {latestYear}
+          </Link>
+        )}
+      </div>
     );
   }
 
@@ -214,8 +227,7 @@ export function StatsScreen({ userId, period }: { userId: string; period: string
 
   return (
     <Page>
-      <BackButton to="/" label="Workouts" />
-      <h1 className="font-display text-5xl leading-none font-black uppercase">Stats</h1>
+      <PageTitle>Stats</PageTitle>
       <nav
         aria-label="Period"
         className="-mx-3 flex gap-2 overflow-x-auto px-3 py-1 [scrollbar-width:none]"
@@ -231,7 +243,13 @@ export function StatsScreen({ userId, period }: { userId: string; period: string
         <Chip label="All time" active={chosen === 'all'} to="/stats?period=all" />
       </nav>
       {query.data ? (
-        <Stats key={chosen} log={query.data} period={chosen} name={name} />
+        <Stats
+          key={chosen}
+          log={query.data}
+          period={chosen}
+          name={name}
+          latestYear={query.data.at(-1)?.date.slice(0, 4)}
+        />
       ) : (
         <Pending error={query.error} retry={() => void query.refetch()} />
       )}

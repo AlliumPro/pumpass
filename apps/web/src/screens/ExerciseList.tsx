@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { newExercise, newSet, plannedExercise, type DraftExercise } from '../draft.ts';
 import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
+import { Icon } from '../ui/Icon.tsx';
 import { ExercisePicker } from './ExercisePicker.tsx';
 import { ReorderDialog } from './ReorderDialog.tsx';
 import { SetEditor } from './SetEditor.tsx';
 
-const action = 'min-h-12 flex-1 rounded-control border-2 border-line font-bold disabled:opacity-40';
+const action =
+  'flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-control bg-raised font-bold disabled:opacity-40';
 
 type EntryProps = {
   entry: DraftExercise;
@@ -32,22 +34,28 @@ function ExerciseEditor({ entry, canMove, onChange, ...actions }: EntryProps) {
         >
           {entry.name}
         </span>
-        <span className="shrink-0 text-sm font-bold text-muted">Replace</span>
+        <span className="flex shrink-0 items-center gap-1 rounded-full bg-raised py-1.5 pr-3 pl-2 text-sm font-bold text-muted">
+          <Icon name="swap" className="size-4" />
+          Replace
+        </span>
       </button>
 
       <div className="flex gap-1.5">
         <button type="button" disabled={!canMove} onClick={actions.onMove} className={action}>
+          <Icon name="move" className="size-4.5" />
           Move
         </button>
         <button
           type="button"
           aria-pressed={entry.skipped}
           onClick={() => onChange({ ...entry, skipped: !entry.skipped })}
-          className={`${action} ${entry.skipped ? 'bg-ink text-bg' : ''}`}
+          className={`${action} ${entry.skipped ? 'grad-accent text-on-accent' : ''}`}
         >
+          <Icon name="skip" className="size-4.5" />
           Skip
         </button>
         <button type="button" onClick={actions.onRemove} className={action}>
+          <Icon name="trash" className="size-4.5" />
           Remove
         </button>
       </div>
@@ -59,7 +67,7 @@ function ExerciseEditor({ entry, canMove, onChange, ...actions }: EntryProps) {
         placeholder="Note"
         aria-label={`Note for ${entry.name}`}
         maxLength={500}
-        className="h-12 w-full rounded-control border-2 border-line bg-card px-3"
+        className="field min-h-12 text-base"
       />
 
       {entry.skipped ? (
@@ -84,6 +92,7 @@ function ExerciseEditor({ entry, canMove, onChange, ...actions }: EntryProps) {
               }
               className={action}
             >
+              <Icon name="plus" className="size-4.5" />
               Add set
             </button>
             <button
