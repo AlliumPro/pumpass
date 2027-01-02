@@ -15,6 +15,13 @@
       "when": 1798622067663,
       "tag": "0001_deferred_foreign_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798887799000,
+      "tag": "0002_athlete_profile",
+      "breakpoints": true
     }
   ]
 }

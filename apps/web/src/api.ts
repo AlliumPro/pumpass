@@ -9,6 +9,8 @@ import {
   measurementSchema,
   photoSchema,
   meSchema,
+  profileSchema,
+  type Profile,
   planSchema,
   workoutPageSchema,
   workoutSchema,
@@ -130,8 +132,11 @@ export const deleteWorkout = async (id: string) => {
   await send(`/api/workouts/${encodeURIComponent(id)}`, 'DELETE');
 };
 
-export const updateProfile = async (name: string) => {
-  await send('/api/me', 'PATCH', { name });
+export const getProfile = async (): Promise<Profile> =>
+  profileSchema.parse(await getJson('/api/profile'));
+
+export const updateProfile = async (profile: Profile) => {
+  await send('/api/profile', 'PUT', profile);
 };
 
 export const updateAvatar = async (image: string) => {

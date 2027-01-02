@@ -7,3 +7,4 @@ export * from './records.ts';
 export * from './stats.ts';
 export * from './body.ts';
 export * from './inbody.ts';
+export * from './profile.ts';
