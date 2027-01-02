@@ -1,52 +1,82 @@
-/* Токены «Зала»: графит, бетон и жёлтый, цвета типов взяты у соревновательных блинов. */
+/*
+ * Токены «Зала»: лиловый графит, «рассветный» градиент (жёлтый → оранжевый → розовый), цвета
+ * типов взяты у соревновательных блинов. Тему выбирает атрибут data-theme, его ставит theme.ts.
+ */
 :root {
-  --bg: #e9ecee;
+  --bg: #f4f2f8;
   --card: #ffffff;
-  --ink: #14171a;
-  --muted: #4d565e;
-  --ghost: #626b73;
-  --line: #cfd5da;
-  --mark: #14171a;
+  --raised: #efecf5;
+  --ink: #17151d;
+  --muted: #55515f;
+  --ghost: #67636f;
+  --line: #ded9e8;
+  --mark: #17151d;
   --accent: #ffd21f;
-  --on-accent: #14171a;
+  --sun: #ff8a3d;
+  --rose: #ff5286;
+  --on-accent: #17151d;
+  --chart-from: #d9480f;
+  --chart-to: #d6336c;
   --push: #c8102e;
+  --push-2: #d6336c;
   --on-push: #ffffff;
   --pull: #0057b8;
+  --pull-2: #6a3fd6;
   --on-pull: #ffffff;
   --leg: #00704a;
+  --leg-2: #007a7a;
   --on-leg: #ffffff;
   --upper: #ffd21f;
-  --on-upper: #14171a;
-  --lower: #14171a;
+  --upper-2: #ff9f1c;
+  --on-upper: #17151d;
+  --lower: #17151d;
+  --lower-2: #4a4460;
   --on-lower: #ffffff;
+  --glow-sun: rgb(255 176 31 / 0.28);
+  --glow-rose: rgb(255 82 134 / 0.18);
+  --glow-violet: rgb(124 92 255 / 0.16);
+  --shadow: 0 1px 2px rgb(23 21 29 / 0.05), 0 10px 28px rgb(23 21 29 / 0.07);
+  --shadow-float: 0 2px 8px rgb(23 21 29 / 0.08), 0 16px 36px rgb(23 21 29 / 0.16);
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #14171a;
-    --card: #1e2329;
-    --ink: #f2f4f5;
-    --muted: #a7b0b8;
-    --ghost: #929ba3;
-    --line: #353d45;
-    --mark: #ffd21f;
-    --lower: #f2f4f5;
-    --on-lower: #14171a;
-    color-scheme: dark;
-  }
+:root[data-theme='dark'] {
+  --bg: #111016;
+  --card: #1b1a23;
+  --raised: #27252f;
+  --ink: #f4f2f8;
+  --muted: #b3afc0;
+  --ghost: #9894a5;
+  --line: #322f3d;
+  --mark: #ffd21f;
+  --chart-from: #ffd21f;
+  --chart-to: #ff5286;
+  --lower: #f4f2f8;
+  --lower-2: #c9c3da;
+  --on-lower: #17151d;
+  --glow-sun: rgb(255 176 31 / 0.16);
+  --glow-rose: rgb(255 82 134 / 0.14);
+  --glow-violet: rgb(124 92 255 / 0.18);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 28px rgb(0 0 0 / 0.25);
+  --shadow-float: 0 2px 8px rgb(0 0 0 / 0.4), 0 16px 36px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-card: var(--card);
+  --color-raised: var(--raised);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-ghost: var(--ghost);
   --color-line: var(--line);
   --color-mark: var(--mark);
   --color-accent: var(--accent);
+  --color-sun: var(--sun);
+  --color-rose: var(--rose);
   --color-on-accent: var(--on-accent);
+  --color-chart-from: var(--chart-from);
+  --color-chart-to: var(--chart-to);
   --color-push: var(--push);
   --color-on-push: var(--on-push);
   --color-pull: var(--pull);
@@ -61,6 +91,9 @@
   --font-sans: 'Sofia Sans Variable', system-ui, sans-serif;
   --font-display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
 
-  --radius-control: 6px;
-  --radius-card: 8px;
+  --radius-control: 14px;
+  --radius-card: 22px;
+
+  --shadow-card: var(--shadow);
+  --shadow-float: var(--shadow-float);
 }

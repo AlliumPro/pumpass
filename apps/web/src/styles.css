@@ -9,9 +9,24 @@
     color: var(--ink);
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  button:not(:disabled) {
+  /* Мягкие цветные пятна за содержимым: страница не выглядит плоским листом. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(22rem 18rem at 100% -4%, var(--glow-rose), transparent 70%),
+      radial-gradient(22rem 16rem at 0% 0%, var(--glow-sun), transparent 70%),
+      radial-gradient(28rem 22rem at 0% 70%, var(--glow-violet), transparent 70%);
+  }
+
+  button:not(:disabled),
+  label:has(input[type='file']) {
     cursor: pointer;
   }
 
@@ -19,6 +34,57 @@
     outline: 3px solid var(--ink);
     outline-offset: 2px;
   }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ghost);
+  }
+}
+
+/* Заливки-градиенты. */
+@utility grad-accent {
+  background-image: linear-gradient(115deg, var(--accent) 0%, var(--sun) 52%, var(--rose) 100%);
+}
+@utility grad-push {
+  background-image: linear-gradient(135deg, var(--push), var(--push-2));
+}
+@utility grad-pull {
+  background-image: linear-gradient(135deg, var(--pull), var(--pull-2));
+}
+@utility grad-leg {
+  background-image: linear-gradient(135deg, var(--leg), var(--leg-2));
+}
+@utility grad-upper {
+  background-image: linear-gradient(135deg, var(--upper), var(--upper-2));
+}
+@utility grad-lower {
+  background-image: linear-gradient(135deg, var(--lower), var(--lower-2));
+}
+
+/* Крупные цифры с градиентом; в светлой теме берутся тёмные концы, чтобы читались. */
+@utility text-grad {
+  background-image: linear-gradient(100deg, var(--chart-from), var(--chart-to));
+  background-clip: text;
+  color: transparent;
+}
+
+/* Карточка: фон, тонкая кромка и тень. */
+@utility surface {
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+/* Поле ввода. */
+@utility field {
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background-color: var(--raised);
+  padding-inline: 0.875rem;
+  min-height: 3.25rem;
+  font-size: 1.125rem;
 }
 
 /* Насечка на грифе. */
@@ -30,5 +96,5 @@
 
 /* Сигнальная лента. */
 @utility hazard {
-  background-image: repeating-linear-gradient(-45deg, #ffd21f 0 10px, #14171a 10px 20px);
+  background-image: repeating-linear-gradient(-45deg, #ffd21f 0 10px, #17151d 10px 20px);
 }

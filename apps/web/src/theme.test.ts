@@ -9,7 +9,7 @@ function readTokens(block: string): Record<string, string> {
   return Object.fromEntries([...pairs].map(([, name, value]) => [name, value]));
 }
 
-const [lightBlock = '', darkBlock = ''] = css.split('@theme')[0]!.split('@media');
+const [lightBlock = '', darkBlock = ''] = css.split('@theme')[0]!.split(":root[data-theme='dark']");
 const light = readTokens(lightBlock);
 const themes = { light, dark: { ...light, ...readTokens(darkBlock) } };
 
@@ -26,16 +26,29 @@ function contrast(a: string, b: string): number {
   return (high + 0.05) / (low + 0.05);
 }
 
+const kinds = ['push', 'pull', 'leg', 'upper', 'lower'];
+// У градиента проверяются все его опорные цвета: подпись может лечь на любой.
 const textPairs = [
   ...['ink', 'muted', 'ghost'].flatMap((text) => [
     [text, 'bg'],
     [text, 'card'],
   ]),
-  ...['accent', 'push', 'pull', 'leg', 'upper', 'lower'].map((fill) => [`on-${fill}`, fill]),
+  ['ink', 'raised'],
+  ['muted', 'raised'],
+  ...['accent', 'sun', 'rose'].map((fill) => ['on-accent', fill]),
+  ...kinds.flatMap((kind) => [
+    [`on-${kind}`, kind],
+    [`on-${kind}`, `${kind}-2`],
+  ]),
 ];
 
 describe.each(Object.entries(themes))('%s theme', (_, tokens) => {
   it.each(textPairs)('keeps %s on %s readable', (text = '', background = '') => {
     expect(contrast(tokens[text]!, tokens[background]!)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Столбики и линии графиков — не текст, им достаточно 3:1.
+  it.each(['chart-from', 'chart-to'])('keeps %s visible on a card', (mark) => {
+    expect(contrast(tokens[mark]!, tokens.card!)).toBeGreaterThanOrEqual(3);
   });
 });
