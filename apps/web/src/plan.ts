@@ -54,6 +54,7 @@ export function useSync(userId: string, onSignedOut: () => void) {
       }
       void client.invalidateQueries({ queryKey: ['workouts'] });
       void client.invalidateQueries({ queryKey: ['plan'] });
+      void client.invalidateQueries({ queryKey: ['log'] });
     }
     return sent;
   }, [client, userId, onSignedOut]);
