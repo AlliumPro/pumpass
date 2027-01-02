@@ -9,15 +9,15 @@ function reveal(chip: HTMLElement | null) {
   row.scrollLeft = chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
 }
 
-export function Chip({ label, active, color = 'bg-ink text-bg', to }: Props) {
+export function Chip({ label, active, color = 'grad-accent text-on-accent', to }: Props) {
   return (
     <button
       ref={active ? reveal : undefined}
       type="button"
       aria-pressed={active}
-      onClick={() => navigate(to, { replace: true })}
-      className={`min-h-12 shrink-0 rounded-control px-4 font-display text-xl font-bold whitespace-nowrap uppercase ${
-        active ? color : 'border-2 border-line'
+      onClick={() => navigate(to, { replace: true, keepScroll: true })}
+      className={`min-h-12 shrink-0 rounded-full px-5 font-display text-xl font-bold whitespace-nowrap uppercase ${
+        active ? color : 'surface text-muted'
       }`}
     >
       {label}

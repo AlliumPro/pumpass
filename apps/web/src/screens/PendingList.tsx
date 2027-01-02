@@ -16,7 +16,7 @@ import { readStored, useStored, writeStored } from '../storage.ts';
 import { Card } from '../ui/Card.tsx';
 import { kinds } from '../ui/kinds.ts';
 
-const action = 'min-h-12 flex-1 rounded-control border-2 border-line font-bold disabled:opacity-40';
+const action = 'surface min-h-12 flex-1 rounded-control font-bold disabled:opacity-40';
 
 /** Возвращает отвергнутую тренировку в редактор. Начатую при этом не затирает. */
 function reopen(userId: string, item: Pending, plan: Plan): boolean {
@@ -47,7 +47,7 @@ export function PendingList({ userId, onSignedOut }: Props) {
   const [discarding, setDiscarding] = useState<string | null>(null);
 
   return outbox.map((item) => (
-    <Card key={item.id} className="flex flex-col gap-2 border-2 border-dashed border-line">
+    <Card key={item.id} className="flex flex-col gap-2 border-2 border-dashed border-sun">
       <p className="font-display text-2xl leading-tight font-black uppercase">
         {kinds[item.input.kind].day}
       </p>
@@ -68,7 +68,7 @@ export function PendingList({ userId, onSignedOut }: Props) {
             <button
               type="button"
               onClick={() => dropPending(userId, item.id)}
-              className={`${action} border-push bg-push text-on-push`}
+              className={`${action} grad-push border-transparent text-on-push`}
             >
               Discard
             </button>

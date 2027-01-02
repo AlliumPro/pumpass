@@ -15,8 +15,7 @@ import { BackButton, Page, Pending } from '../ui/Page.tsx';
 import { ExerciseList } from './ExerciseList.tsx';
 import { GymField } from './GymField.tsx';
 
-const field = 'w-full rounded-control border-2 border-line bg-card px-3 text-lg';
-const action = 'min-h-12 flex-1 rounded-control border-2 border-line font-bold';
+const action = 'surface min-h-12 flex-1 rounded-control font-bold';
 
 function lastDone(plan: Plan, kind: WorkoutKind) {
   const date = plan.templates[kind]?.date;
@@ -40,7 +39,7 @@ function Start({ plan, userId }: { plan: Plan; userId: string }) {
           type="button"
           onClick={() => start(kind)}
           className={`rounded-card px-4 text-left ${
-            kind === suggested ? `${kinds[kind].color} py-5` : 'bg-card py-2.5'
+            kind === suggested ? `${kinds[kind].color} py-6 shadow-card` : 'surface py-3'
           }`}
         >
           {kind === suggested && <span className="block text-sm font-bold uppercase">Up next</span>}
@@ -124,14 +123,14 @@ function Active({ workout, plan, userId, onSignedOut }: ActiveProps) {
       <h1 className="font-display text-5xl leading-none font-black uppercase">
         {kinds[draft.kind].day}
       </h1>
-      <div className={`h-2 w-20 ${kinds[draft.kind].color}`} />
+      <div className={`h-2 w-20 rounded-full ${kinds[draft.kind].color}`} />
       {training.length > 0 && <BarbellProgress done={complete.length} total={training.length} />}
       <input
         type="date"
         value={draft.date}
         onChange={(event) => update({ date: event.target.value })}
         aria-label="Date"
-        className={`${field} h-13`}
+        className="field"
       />
       <GymField value={draft.gym} gyms={plan.gyms} onChange={(gym) => update({ gym })} />
 
@@ -148,7 +147,7 @@ function Active({ workout, plan, userId, onSignedOut }: ActiveProps) {
         placeholder="Title"
         aria-label="Title"
         maxLength={200}
-        className={`${field} h-13`}
+        className="field"
       />
       <textarea
         value={draft.note}
@@ -157,7 +156,7 @@ function Active({ workout, plan, userId, onSignedOut }: ActiveProps) {
         aria-label="Workout note"
         maxLength={2000}
         rows={2}
-        className={`${field} py-2`}
+        className="field py-2"
       />
 
       {asking === 'discard' ? (
@@ -170,7 +169,7 @@ function Active({ workout, plan, userId, onSignedOut }: ActiveProps) {
             <button
               type="button"
               onClick={() => writeStored(key, null)}
-              className={`${action} border-push bg-push text-on-push`}
+              className={`${action} grad-push border-transparent text-on-push`}
             >
               Discard
             </button>
@@ -186,7 +185,7 @@ function Active({ workout, plan, userId, onSignedOut }: ActiveProps) {
         </button>
       )}
 
-      <footer className="sticky bottom-0 -mx-3 mt-auto flex flex-col gap-2 bg-bg px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <footer className="sticky bottom-0 z-10 -mx-3 mt-auto flex flex-col gap-2 bg-linear-to-t from-bg from-75% to-transparent px-3 pt-6 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {(problem || unsaved) && (
           <p role="alert" className="font-bold">
             {problem ?? 'This phone would not save the draft. Don’t close the app.'}

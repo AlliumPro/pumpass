@@ -33,7 +33,7 @@ export function SetRow({ number, weight, unit, reps, done, record = false, onTog
         aria-label={`Set ${number} done`}
         onClick={onToggle}
         className={`grid h-13 place-items-center rounded-control border-2 ${
-          done ? 'border-accent bg-accent text-on-accent' : 'border-ghost text-ghost'
+          done ? 'grad-accent border-transparent text-on-accent' : 'border-ghost text-ghost'
         }`}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6.5" fill="none">

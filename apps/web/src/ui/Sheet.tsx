@@ -24,7 +24,7 @@ export function Sheet({ title, onClose, header, children }: Props) {
       onClose={onClose}
       className="mx-auto my-0 h-dvh max-h-none w-full max-w-md bg-bg text-ink"
     >
-      <div className="sticky top-0 z-10 flex flex-col gap-2 bg-bg p-3">
+      <div className="sticky top-0 z-10 flex flex-col gap-2 bg-bg/90 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-3xl font-black uppercase">{title}</h2>
           <Button variant="secondary" onClick={onClose}>

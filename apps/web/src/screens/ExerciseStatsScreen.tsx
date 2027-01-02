@@ -44,11 +44,13 @@ export function ExerciseStatsScreen({ userId, id }: { userId: string; id: string
                   type="button"
                   aria-pressed={kind === item}
                   onClick={() => setKind(item)}
-                  className={`rounded-card bg-card p-3 text-left ${
-                    kind === item ? 'ring-2 ring-mark' : ''
+                  className={`rounded-card p-3 text-left ${
+                    kind === item ? 'grad-accent text-on-accent' : 'surface'
                   }`}
                 >
-                  <span className="block text-sm font-bold text-muted">{labels[item]}</span>
+                  <span className={`block text-sm font-bold ${kind === item ? '' : 'text-muted'}`}>
+                    {labels[item]}
+                  </span>
                   <span className="block font-display text-3xl leading-tight font-black">
                     {values.length ? kilos(Math.max(...values)) : '—'}
                   </span>

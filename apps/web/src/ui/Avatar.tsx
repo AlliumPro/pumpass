@@ -14,7 +14,7 @@ export function Avatar({ me, className }: { me: Me; className: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`grid place-items-center rounded-full bg-accent font-display font-black text-on-accent ${className}`}
+      className={`grad-accent grid place-items-center rounded-full font-display font-black text-on-accent ${className}`}
     >
       {[...me.name][0]?.toUpperCase()}
     </span>

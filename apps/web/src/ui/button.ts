@@ -1,9 +1,10 @@
 const base =
-  'inline-flex items-center justify-center rounded-control px-6 text-center disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 rounded-control px-6 text-center transition-transform active:scale-[0.98] disabled:opacity-50 motion-reduce:transition-none';
 
 const variants = {
-  primary: 'min-h-15 bg-accent font-display text-2xl font-black text-on-accent uppercase',
-  secondary: 'min-h-12 border-2 border-line font-bold text-ink',
+  primary:
+    'grad-accent min-h-15 font-display text-2xl font-black text-on-accent uppercase shadow-card',
+  secondary: 'surface min-h-12 font-bold text-ink',
 };
 
 export type ButtonVariant = keyof typeof variants;

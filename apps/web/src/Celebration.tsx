@@ -20,7 +20,7 @@ function Dialog({ wins }: { wins: Win[] }) {
       ref={ref}
       onClose={() => celebrate(null)}
       aria-label="New record"
-      className="m-auto max-h-[85dvh] w-[min(22rem,calc(100vw-1.5rem))] rounded-card bg-card p-0 text-ink backdrop:bg-black/70"
+      className="m-auto max-h-[85dvh] w-[min(22rem,calc(100vw-1.5rem))] rounded-card border border-line bg-card p-0 text-ink backdrop:bg-black/70"
     >
       {/* Внутри диалога: всё снаружи осталось бы под затемнением. */}
       {!still() && <Fireworks />}
@@ -28,7 +28,7 @@ function Dialog({ wins }: { wins: Win[] }) {
       <div className="flex flex-col gap-3 p-4">
         <p
           aria-hidden="true"
-          className="mx-auto grid size-20 place-items-center rounded-full bg-accent font-display text-4xl font-black text-on-accent ring-8 ring-accent/30"
+          className="mx-auto grid size-20 place-items-center grad-accent rounded-full font-display text-4xl font-black text-on-accent ring-8 ring-accent/30"
         >
           PR
         </p>

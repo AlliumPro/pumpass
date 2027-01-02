@@ -22,10 +22,10 @@ export const useLocation = () => useSyncExternalStore(subscribe, read);
 
 export const savedScroll = () => state()?.scroll ?? 0;
 
-export function navigate(to: string, { replace = false } = {}) {
+export function navigate(to: string, { replace = false, keepScroll = false } = {}) {
   const depth = state()?.depth ?? 0;
   if (replace) {
-    window.history.replaceState({ depth }, '', to);
+    window.history.replaceState({ depth, scroll: keepScroll ? window.scrollY : 0 }, '', to);
   } else {
     window.history.replaceState({ ...state(), scroll: window.scrollY }, '');
     window.history.pushState({ depth: depth + 1 }, '', to);

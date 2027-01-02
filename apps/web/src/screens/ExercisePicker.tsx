@@ -15,8 +15,6 @@ type Props = {
   onClose: () => void;
 };
 
-const field = 'h-13 w-full rounded-control border-2 border-line bg-card px-3 text-lg';
-
 function CreateExercise({
   name,
   onCreated,
@@ -37,7 +35,7 @@ function CreateExercise({
 
   return (
     <form
-      className="flex flex-col gap-2 rounded-card bg-card p-3"
+      className="surface flex flex-col gap-2 rounded-card p-3"
       onSubmit={(event) => {
         event.preventDefault();
         if (muscle) create.mutate({ name, muscle });
@@ -48,7 +46,7 @@ function CreateExercise({
         value={muscle}
         onChange={(event) => setMuscle(event.target.value as Muscle)}
         aria-label="Muscle group"
-        className={field}
+        className="field"
       >
         <option value="" disabled>
           Muscle group
@@ -95,7 +93,7 @@ export function ExercisePicker({ title, exercises, canCreate, onPick, onClose }:
           placeholder="Name or muscle"
           aria-label="Search exercises"
           maxLength={80}
-          className={field}
+          className="field"
         />
       }
     >
@@ -105,10 +103,12 @@ export function ExercisePicker({ title, exercises, canCreate, onPick, onClose }:
             <button
               type="button"
               onClick={() => onPick(item)}
-              className="flex min-h-14 w-full items-center justify-between gap-3 rounded-card bg-card px-3 text-left"
+              className="surface flex min-h-14 w-full items-center justify-between gap-3 rounded-control px-4 text-left"
             >
               <span className="font-bold">{item.name}</span>
-              <span className="shrink-0 text-sm text-muted">{item.muscle}</span>
+              <span className="shrink-0 rounded-full bg-raised px-2.5 py-1 text-xs font-bold text-muted">
+                {item.muscle}
+              </span>
             </button>
           </li>
         ))}

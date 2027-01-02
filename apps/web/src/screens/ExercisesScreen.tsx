@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { ApiError, getExerciseUsage, mergeExercise, updateExercise } from '../api.ts';
 import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
+import { Icon } from '../ui/Icon.tsx';
 import { muscleList } from '../ui/muscles.ts';
 import { BackButton, Page, Pending } from '../ui/Page.tsx';
 import { ExercisePicker } from './ExercisePicker.tsx';
 
-const field = 'h-13 w-full rounded-control border-2 border-line bg-bg px-3 text-lg';
 const workouts = (count: number) => `${count} ${count === 1 ? 'workout' : 'workouts'}`;
 
 /** После правки справочника названия меняются и в ленте, и в шаблонах. */
@@ -59,13 +59,13 @@ function Editor({ exercise, all, onDone }: EditorProps) {
         onChange={(event) => setName(event.target.value)}
         aria-label="Name"
         maxLength={80}
-        className={field}
+        className="field"
       />
       <select
         value={muscle}
         onChange={(event) => setMuscle(event.target.value as Muscle)}
         aria-label="Muscle group"
-        className={field}
+        className="field"
       >
         {muscleList.map((item) => (
           <option key={item} value={item}>
@@ -149,7 +149,7 @@ export function ExercisesScreen() {
       {query.data && !own.length && <p>Nothing added by you yet.</p>}
 
       {own.map((exercise) => (
-        <Card key={exercise.id}>
+        <Card key={exercise.id} className={open === exercise.id ? undefined : 'py-2'}>
           {open === exercise.id ? (
             <Editor exercise={exercise} all={query.data!} onDone={() => setOpen(null)} />
           ) : (
@@ -159,7 +159,10 @@ export function ExercisesScreen() {
               className="flex min-h-12 w-full items-center justify-between gap-3 text-left"
             >
               <span className="font-bold">{exercise.name}</span>
-              <span className="shrink-0 text-sm text-muted">{workouts(exercise.uses)}</span>
+              <span className="flex shrink-0 items-center gap-1 text-sm text-muted">
+                {workouts(exercise.uses)}
+                <Icon name="pencil" className="size-4" />
+              </span>
             </button>
           )}
         </Card>

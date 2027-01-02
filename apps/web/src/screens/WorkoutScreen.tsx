@@ -51,7 +51,7 @@ function ReviewCard({ workout }: { workout: Workout }) {
   });
 
   return (
-    <Card className="overflow-hidden p-0">
+    <div className="surface overflow-hidden rounded-card">
       <div aria-hidden="true" className="hazard h-2.5" />
       <div className="flex flex-col gap-2 p-3">
         <h2 className="font-display text-2xl font-bold uppercase">Check this workout</h2>
@@ -69,7 +69,7 @@ function ReviewCard({ workout }: { workout: Workout }) {
           Looks right
         </Button>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -107,7 +107,7 @@ export function WorkoutScreen({ id }: { id: string }) {
             </h1>
             <span
               aria-hidden="true"
-              className={`mt-2 block h-2 w-20 ${kinds[workout.kind].color}`}
+              className={`mt-2 block h-2 w-20 rounded-full ${kinds[workout.kind].color}`}
             />
             {workout.title && <p className="mt-2 text-lg font-bold">{workout.title}</p>}
             {workout.note && <p className="mt-1 whitespace-pre-wrap">{workout.note}</p>}
@@ -122,7 +122,7 @@ export function WorkoutScreen({ id }: { id: string }) {
               >
                 {entry.name}
                 {records.has(entry.exerciseId) && (
-                  <span className="ml-2 rounded-control bg-accent px-1.5 align-middle text-lg text-on-accent">
+                  <span className="grad-accent ml-2 rounded-full px-2.5 align-middle text-lg text-on-accent">
                     PR
                   </span>
                 )}
@@ -140,7 +140,7 @@ export function WorkoutScreen({ id }: { id: string }) {
           ))}
 
           {workout.sourceText && (
-            <details className="rounded-card bg-card px-3">
+            <details className="surface rounded-card px-4">
               <summary className="flex min-h-12 cursor-pointer items-center font-bold">
                 Original Telegram post
               </summary>

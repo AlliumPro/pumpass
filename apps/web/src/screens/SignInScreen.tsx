@@ -3,7 +3,14 @@ import { useEffect, useState } from 'react';
 import { signInDev, signInWithTelegram } from '../api.ts';
 import { signInErrorMessage } from '../sign-in-error.ts';
 import { Button } from '../ui/Button.tsx';
+import { Icon, type IconName } from '../ui/Icon.tsx';
 import { Logo } from '../ui/Logo.tsx';
+
+const features: [IconName, string][] = [
+  ['play', 'Last time’s workout, ready to repeat'],
+  ['trophy', 'Fireworks when you beat a record'],
+  ['stats', 'Progress for every exercise'],
+];
 
 type Props = {
   config: AuthConfig;
@@ -42,7 +49,17 @@ export function SignInScreen({ config, onSignedIn }: Props) {
           <br />
           on record
         </p>
-        <div className="hazard mt-6 h-2.5 w-32" />
+        <div className="grad-accent mt-6 h-2.5 w-32 rounded-full" />
+        <ul className="mt-8 flex flex-col gap-2">
+          {features.map(([icon, text]) => (
+            <li key={icon} className="surface flex items-center gap-3 rounded-card p-3 font-bold">
+              <span className="grad-accent grid size-10 shrink-0 place-items-center rounded-full text-on-accent">
+                <Icon name={icon} className="size-5" />
+              </span>
+              {text}
+            </li>
+          ))}
+        </ul>
       </header>
 
       <div className="flex flex-col gap-3">
